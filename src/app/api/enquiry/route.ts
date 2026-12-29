@@ -6,7 +6,12 @@ function requireString(body: Record<string, unknown>, key: string): string {
   if (typeof value !== "string" || value.trim().length === 0) {
     throw new Error(`Missing required field: ${key}`);
   }
-  return value.trim();
+  return value.trim().slice(0, 300);
+}
+
+function optional(body: Record<string, unknown>, key: string): string {
+  const value = body[key];
+  return typeof value === "string" ? value.trim().slice(0, 500) : "";
 }
 
 export async function POST(request: Request) {
@@ -28,20 +33,23 @@ export async function POST(request: Request) {
       await appendBuyerEnquiry({
         name: requireString(body, "name"),
         phone: requireString(body, "phone"),
-        location: typeof body.location === "string" ? body.location.trim() : "",
-        budget: typeof body.budget === "string" ? body.budget.trim() : "",
-        needType: typeof body.needType === "string" ? body.needType.trim() : "",
-        expectations: typeof body.expectations === "string" ? body.expectations.trim() : "",
+        location: optional(body, "location"),
+        budget: optional(body, "budget"),
+        needType: optional(body, "needType"),
+        expectations: optional(body, "expectations"),
       });
     } else if (body.type === "seller") {
       await appendSellerEnquiry({
         name: requireString(body, "name"),
         address: requireString(body, "address"),
         phone: requireString(body, "phone"),
-        location: typeof body.location === "string" ? body.location.trim() : "",
-        configuration: typeof body.configuration === "string" ? body.configuration.trim() : "",
-        area: typeof body.area === "string" ? body.area.trim() : "",
-        furnishing: typeof body.furnishing === "string" ? body.furnishing.trim() : "",
+        location: optional(body, "location"),
+        configuration: optional(body, "configuration"),
+        area: optional(body, "area"),
+        furnishing: optional(body, "furnishing"),
+        propertyType: optional(body, "propertyType"),
+        price: optional(body, "price"),
+        docsReady: optional(body, "docsReady"),
       });
     } else {
       return NextResponse.json({ ok: false, error: "Invalid enquiry type" }, { status: 400 });

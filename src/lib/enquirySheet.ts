@@ -54,6 +54,9 @@ export interface SellerEnquiry {
   configuration: string;
   area: string;
   furnishing: string;
+  propertyType: string;
+  price: string;
+  docsReady: string;
 }
 
 export async function appendBuyerEnquiry(enquiry: BuyerEnquiry): Promise<void> {
@@ -69,7 +72,7 @@ export async function appendBuyerEnquiry(enquiry: BuyerEnquiry): Promise<void> {
 }
 
 export async function appendSellerEnquiry(enquiry: SellerEnquiry): Promise<void> {
-  await appendRow("Seller Enquiries!A:H", [
+  await appendRow("Seller Enquiries!A:K", [
     istNow(),
     enquiry.name,
     enquiry.address,
@@ -78,6 +81,9 @@ export async function appendSellerEnquiry(enquiry: SellerEnquiry): Promise<void>
     enquiry.configuration,
     enquiry.area,
     enquiry.furnishing,
+    enquiry.propertyType,
+    enquiry.price,
+    enquiry.docsReady,
   ]);
 }
 

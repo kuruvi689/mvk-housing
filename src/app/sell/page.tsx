@@ -35,6 +35,13 @@ export default function SellPage() {
           ctaLabel="Fill Property Details →"
           fields={[
             { name: "name", label: "Your name", type: "text", required: true },
+            {
+              name: "propertyType",
+              label: "Property type",
+              type: "select",
+              required: true,
+              options: ["Independent house", "Villa", "Apartment / flat", "Land / plot", "Commercial"],
+            },
             { name: "address", label: "Exact address of the property", type: "text", required: true },
             { name: "phone", label: "Phone number", type: "tel", required: true },
             { name: "location", label: "General location / locality", type: "text" },
@@ -44,7 +51,14 @@ export default function SellPage() {
               name: "furnishing",
               label: "Furnishing",
               type: "select",
-              options: ["Furnished", "Semi-furnished", "Unfurnished"],
+              options: ["Furnished", "Semi-furnished", "Unfurnished", "Not applicable (land)"],
+            },
+            { name: "price", label: "Expected price", type: "text", placeholder: "e.g. ₹85 Lakhs" },
+            {
+              name: "docsReady",
+              label: "Are the property documents ready?",
+              type: "select",
+              options: ["Yes, all ready", "Partly", "Not yet"],
             },
           ]}
         />

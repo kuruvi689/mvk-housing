@@ -28,11 +28,14 @@ function buildWhatsAppMessage(type: "buyer" | "seller", v: Record<string, string
           "New seller enquiry — MVK Housing website",
           `Name: ${v.name}`,
           `Phone: ${v.phone}`,
+          `Property type: ${v.propertyType || "-"}`,
           `Property address: ${v.address}`,
           `Location: ${v.location || "-"}`,
           `Configuration: ${v.configuration || "-"}`,
           `Area: ${v.area ? `${v.area} sq.ft` : "-"}`,
           `Furnishing: ${v.furnishing || "-"}`,
+          `Expected price: ${v.price || "-"}`,
+          `Documents ready: ${v.docsReady || "-"}`,
         ];
   return lines.join("\n");
 }
@@ -86,7 +89,7 @@ export default function IntakeFlow({
   return (
     <div className="mx-auto max-w-xl">
       <div className="text-center">
-        <h1 className="font-display text-4xl md:text-5xl font-semibold">{title}</h1>
+        <h2 className="font-display text-3xl md:text-4xl font-semibold">{title}</h2>
         <p className="mt-4 text-ink/60">{blurb}</p>
       </div>
 
