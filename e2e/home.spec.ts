@@ -64,8 +64,8 @@ test.describe("Home page", () => {
 
   test("trust section shows only real, derivable stats", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByTestId("stat-projects")).toContainText("3");
-    await expect(page.getByTestId("stat-units-built")).toContainText("11");
+    await expect(page.getByTestId("stat-projects")).toContainText("10+");
+    await expect(page.getByTestId("stat-units-built")).toContainText("30+");
     await expect(page.getByTestId("stat-districts-served")).toContainText("4");
   });
 

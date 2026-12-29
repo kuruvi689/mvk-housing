@@ -7,3 +7,6 @@ out
 next-env.d.ts
 
 .vercel
+
+# Source video for public/frames/walkthrough
+/walkthrough.mp4

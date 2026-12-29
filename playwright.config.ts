@@ -8,13 +8,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3100",
     trace: "retain-on-failure",
-    // The sandbox's network only reaches the full Chrome-for-Testing build via
-    // a direct download, not Playwright's default "headless shell" binary, so
-    // this project pins launches to the manually-installed full browser.
-    launchOptions: {
-      executablePath:
-        "C:\\Users\\sindh\\AppData\\Local\\ms-playwright\\chromium-1243\\chrome-win64\\chrome.exe",
-    },
+    channel: "chrome",
   },
   webServer: {
     command: "npm run dev -- -p 3100",

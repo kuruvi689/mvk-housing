@@ -11,6 +11,7 @@ const config: Config = {
           900: "#1c1815",
           950: "#100d0b",
         },
+        obsidian: "#0A0906",
         cream: {
           DEFAULT: "#f6f1e7",
           soft: "#efe8d8",
@@ -20,6 +21,7 @@ const config: Config = {
           DEFAULT: "#b6924f",
           light: "#d9b876",
           dark: "#8f7231",
+          antique: "#C9A15E",
         },
       },
       fontFamily: {

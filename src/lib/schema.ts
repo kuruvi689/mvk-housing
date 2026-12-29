@@ -22,7 +22,7 @@ export function organizationSchema() {
         legalName: "MVK Housing LLP",
         url: siteUrl,
         logo: `${siteUrl}/icon.svg`,
-        image: `${siteUrl}/opengraph-image`,
+        image: `${siteUrl}/opengraph-image.png`,
         description: siteDescription,
         telephone: contact.phoneE164,
         email: contact.email,
