@@ -1,21 +1,33 @@
-@tailwind base;
+/* Astryx (Meta's design system) sits in CSS layers, so the site's own classes always win. */
+@import "@astryxdesign/core/astryx.css";
+@import "../theme/mvk.css";
+
+@layer reset {
+  @tailwind base;
+
+  /* In the lowest layer, so Astryx fields keep their own ring instead of showing two. */
+  :focus-visible {
+    outline: 2px solid #b6924f;
+    outline-offset: 3px;
+  }
+}
 @tailwind components;
 @tailwind utilities;
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
   /* Height of the sticky header, so a link target or focused field is never hidden behind it. */
   scroll-padding-top: 4rem;
 }
 
 a,
-button,
-summary {
+button {
   touch-action: manipulation;
 }
 
 body {
-  background-color: #f6f1e7;
+  background-color: #faf8f4;
   color: #1c1815;
   /* Long Tamil words must not push the page sideways on the smallest phones. */
   overflow-wrap: break-word;
@@ -27,9 +39,21 @@ h3 {
   text-wrap: balance;
 }
 
+/* The display face has one weight. */
+.font-display {
+  font-weight: 400;
+  font-synthesis-weight: none;
+}
+
 /* Tamil letters are taller and carry marks above and below the line. */
 html[lang="ta"] .font-display {
-  line-height: 1.35;
+  line-height: 1.4;
+}
+/* The longest Tamil words need a smaller title on the smallest phones. */
+@media (max-width: 400px) {
+  html[lang="ta"] main :is(h1, h2) {
+    font-size: 1.625rem;
+  }
 }
 
 ::selection {
@@ -37,37 +61,63 @@ html[lang="ta"] .font-display {
   color: #0a0906;
 }
 
-:focus-visible {
-  outline: 2px solid #c9a15e;
-  outline-offset: 3px;
-}
-
 @layer components {
-  /* One button shape. Gold is only for the WhatsApp action, everything else stays quiet. */
-  .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center text-base font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.98];
+  /* A dark section. The Astryx names are repeated here, so its buttons and menus inside turn dark too. */
+  .night {
+    color-scheme: dark;
+    --color-accent: #f7f3ea;
+    --color-accent-muted: #f7f3ea24;
+    --color-on-accent: #0a0906;
+    --color-neutral: #f7f3ea1a;
+    --color-background-body: #0a0906;
+    --color-background-surface: #15120e;
+    --color-background-card: #15120e;
+    --color-background-popover: #1c1815;
+    --color-background-muted: #1c1815;
+    --color-text-primary: #f7f3ea;
+    --color-text-secondary: #c4bbac;
+    --color-text-accent: #f7f3ea;
+    --color-icon-primary: #f7f3ea;
+    --color-icon-secondary: #c4bbac;
+    --color-border: #f7f3ea26;
+    --color-border-emphasized: #f7f3ea66;
+    --color-border-control: #f7f3ea80;
+    @apply bg-obsidian text-cream;
   }
-  .btn-primary {
-    @apply bg-gold-antique text-obsidian hover:bg-gold-light disabled:opacity-60;
-  }
-  .btn-large {
-    @apply min-h-14 px-4 sm:px-7 sm:text-lg;
-  }
-  .btn-dark {
-    @apply bg-ink text-cream hover:bg-ink/85;
-  }
-  .btn-light {
-    @apply bg-cream text-ink group-hover:bg-cream-card;
-  }
-  .btn-secondary {
-    @apply border border-ink/25 hover:border-ink/70;
+  .wrap {
+    @apply mx-auto max-w-7xl px-5 md:px-10;
   }
   .link {
-    @apply font-medium underline decoration-gold-antique decoration-2 underline-offset-4 hover:decoration-current;
+    @apply underline decoration-gold decoration-1 underline-offset-[6px] transition-colors hover:decoration-current;
   }
   .figures {
     font-variant-numeric: lining-nums tabular-nums;
   }
+}
+
+/* Button labels may wrap to two lines in Tamil. */
+.astryx-button {
+  height: auto;
+  min-height: 48px;
+  padding-block: 0.5rem;
+  white-space: normal;
+}
+.astryx-button.big {
+  min-height: 56px;
+  padding-inline: 1.75rem;
+}
+
+:is(.astryx-text-input, .astryx-text-area, .astryx-selector):focus-within {
+  outline: 2px solid #b6924f;
+  outline-offset: 1px;
+}
+.astryx-collapsible-trigger {
+  min-height: 56px;
+}
+/* The chosen language must stand out in the dark header. */
+.night .astryx-segmented-control-item[aria-checked="true"] {
+  background-color: #f7f3ea;
+  color: #0a0906;
 }
 
 /* Touch screens on the home page: a hard flick stops at the next section instead of flying past it. */

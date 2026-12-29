@@ -1,4 +1,6 @@
-import { projects, whatsappNumber, type Project } from "@/data/projects";
+import { budgetRangeLabel, whatsappNumber } from "@/data/config";
+import { projects, type Project } from "@/data/projects";
+import { dictionary } from "@/i18n/dictionary";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 export const contact = {
@@ -35,7 +37,7 @@ export function organizationSchema() {
         },
         areaServed: contact.areas.map((name) => ({ "@type": "City", name })),
         sameAs: [contact.instagram, contact.facebook],
-        priceRange: "₹50 Lakhs – ₹2 Crore+",
+        priceRange: budgetRangeLabel,
       },
       {
         "@type": "WebSite",
@@ -62,50 +64,22 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
   };
 }
 
-function priceInRupees(price: string): number | undefined {
-  const match = price.match(/[\d.]+/);
-  if (!match) return undefined;
-  const value = parseFloat(match[0]);
-  if (/crore/i.test(price)) return Math.round(value * 10_000_000);
-  if (/lakh/i.test(price)) return Math.round(value * 100_000);
-  return undefined;
-}
-
+/** A finished home shown as past work, so there is no offer, price or availability. */
 export function projectSchema(project: Project) {
-  const rupees = priceInRupees(project.price);
-  const rooms = parseInt(project.bhk, 10);
   return {
     "@context": "https://schema.org",
-    "@type": "RealEstateListing",
-    name: `${project.name}, ${project.location}`,
+    "@type": project.units === 1 ? "SingleFamilyResidence" : "ApartmentComplex",
+    name: project.name,
     url: `${siteUrl}/projects/${project.slug}`,
-    description: project.description,
+    description: dictionary.en[project.about],
     ...(project.image && { image: `${siteUrl}${project.image}` }),
-    provider: { "@id": `${siteUrl}/#business` },
-    about: {
-      "@type": project.bhk === "4BHK" ? "SingleFamilyResidence" : "House",
-      name: project.name,
-      numberOfBedrooms: Number.isFinite(rooms) ? rooms : undefined,
-      floorSize: { "@type": "QuantitativeValue", value: project.areaSqft, unitCode: "FTK" },
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: project.location,
-        addressLocality: "Chennai",
-        addressRegion: "Tamil Nadu",
-        addressCountry: "IN",
-      },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: project.location,
+      addressLocality: "Chennai",
+      addressRegion: "Tamil Nadu",
+      addressCountry: "IN",
     },
-    offers: rupees
-      ? {
-          "@type": "Offer",
-          price: rupees,
-          priceCurrency: "INR",
-          availability:
-            project.status === "completed"
-              ? "https://schema.org/SoldOut"
-              : "https://schema.org/InStock",
-        }
-      : undefined,
   };
 }
 

@@ -6,7 +6,10 @@ test.describe("Navigation", () => {
     await page.goto("/");
     const header = page.locator("header");
     await header.getByRole("link", { name: "Projects" }).click();
-    await expect(page).toHaveURL(/\/buy$/);
+    await expect(page).toHaveURL(/\/projects$/);
+
+    await page.locator("header").getByRole("link", { name: "Services" }).click();
+    await expect(page.getByRole("heading", { name: "More than buying and selling" })).toBeInViewport({ timeout: 10_000 });
 
     await page.locator("header").getByRole("link", { name: "Sell" }).click();
     await expect(page).toHaveURL(/\/sell$/);
@@ -24,7 +27,7 @@ test.describe("Navigation", () => {
     const header = page.locator("header");
     await expect(header.getByRole("link", { name: "Projects" })).toBeVisible();
 
-    await header.getByRole("button", { name: "தமிழ்" }).click();
+    await header.getByRole("radio", { name: "தமிழ்" }).click();
     await expect(
       header.getByRole("link", { name: "திட்டங்கள்" })
     ).toBeVisible();
@@ -38,9 +41,10 @@ test.describe("Navigation", () => {
   test("mobile menu opens and links work", async ({ page, isMobile }) => {
     test.skip(!isMobile, "desktop nav already covered above");
     await page.goto("/");
-    await page.getByRole("button", { name: "Toggle menu" }).click();
-    await page.locator("header").getByRole("link", { name: "Sell" }).click();
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Sell" }).click();
     await expect(page).toHaveURL(/\/sell$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
   test("footer social and contact links point to real destinations", async ({ page }) => {

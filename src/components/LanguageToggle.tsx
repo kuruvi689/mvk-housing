@@ -1,32 +1,15 @@
 "use client";
 
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { useLanguage } from "@/i18n/LanguageProvider";
+import type { Lang } from "@/i18n/dictionary";
 
 export default function LanguageToggle() {
   const { lang, setLang } = useLanguage();
-
   return (
-    <div className="flex items-center rounded-lg border border-ink/15 text-xs font-medium overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setLang("en")}
-        aria-pressed={lang === "en"}
-        className={`min-h-11 px-4 lg:min-h-9 lg:px-3 transition-colors ${
-          lang === "en" ? "bg-ink/10 text-ink" : "text-ink/70 hover:text-ink"
-        }`}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        onClick={() => setLang("ta")}
-        aria-pressed={lang === "ta"}
-        className={`min-h-11 px-4 lg:min-h-9 lg:px-3 transition-colors ${
-          lang === "ta" ? "bg-ink/10 text-ink" : "text-ink/70 hover:text-ink"
-        }`}
-      >
-        {"தமிழ்"}
-      </button>
-    </div>
+    <SegmentedControl label="Language" size="sm" value={lang} onChange={(v) => setLang(v as Lang)}>
+      <SegmentedControlItem value="en" label="English" />
+      <SegmentedControlItem value="ta" label="தமிழ்" />
+    </SegmentedControl>
   );
 }

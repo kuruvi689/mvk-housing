@@ -1,64 +1,58 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import CtaBanner from "@/components/CtaBanner";
 import PageHeader from "@/components/PageHeader";
-import Stats from "@/components/Stats";
-import WhatsAppButton from "@/components/WhatsAppButton";
-import { brandCopy } from "@/data/config";
+import T from "@/components/T";
+import TrustSection from "@/components/TrustSection";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Meet Mahendran M.A, founder of MVK Housing, a Chennai builder delivering homes across Chennai, Kanchipuram, Chengalpattu and Thiruvallur.",
+    "MVK Housing helps people buy, sell and build homes across Chennai, Kanchipuram, Chengalpattu and Thiruvallur.",
   alternates: { canonical: "/about" },
   openGraph: { title: "About Us | MVK Housing", url: "/about" },
 };
 
 export default function AboutPage() {
   return (
-    <div className="pb-20 md:pb-28">
-      <PageHeader
-        crumbs={[{ name: "About", path: "/about" }]}
-        title="Meet Mahendran, the builder behind MVK Housing"
-        lead="Buyers and sellers deal with the founder directly, from the first message."
-      />
+    <>
+      <PageHeader crumbs={[{ name: "navAbout", path: "/about" }]} title="aboutTitle" lead="aboutText" />
 
-      <div className="mx-auto mt-12 grid max-w-6xl gap-10 px-5 md:mt-16 md:grid-cols-2 md:gap-16 md:px-8">
-        <div className="relative aspect-square overflow-hidden rounded-2xl">
+      <section className="wrap grid gap-12 py-16 md:py-28 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-8">
+          <h2 className="font-display text-3xl md:text-4xl">
+            <T k="aboutDoTitle" />
+          </h2>
+          <ul className="mt-8 border-t border-ink/15">
+            {["aboutDo1", "aboutDo2", "aboutDo3"].map((k) => (
+              <li key={k} className="border-b border-ink/15 py-6 text-lg md:text-xl">
+                <T k={k} />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* The only place on the site that names the founder: the brand comes first (owner, 2026-12-29). */}
+        <figure className="flex items-center gap-5 self-start lg:col-span-4 lg:flex-col lg:items-start">
           <Image
             src="/images/founder/mahendran.webp"
-            alt="Mahendran M.A, founder of MVK Housing"
-            fill
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-cover object-top"
-            priority
+            alt="Mahendran M.A"
+            width={480}
+            height={480}
+            sizes="(min-width: 1024px) 30vw, 8rem"
+            className="aspect-square w-32 rounded-lg object-cover object-top lg:w-full"
           />
-        </div>
+          <figcaption>
+            <span className="block font-display text-xl">Mahendran M.A</span>
+            <span className="text-ink/75">
+              <T k="aboutFounder" />
+            </span>
+          </figcaption>
+        </figure>
+      </section>
 
-        <div className="flex flex-col items-start justify-center">
-          <h2 className="font-display text-3xl font-medium">Mahendran M.A</h2>
-          <p className="mt-1 text-ink/75">Founder, MVK Housing. BNI member</p>
-          <blockquote className="mb-10 mt-6 text-lg text-ink/80 md:text-xl">&ldquo;{brandCopy.quote}&rdquo;</blockquote>
-          <Stats />
-          <div className="mt-10 flex w-full flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-center">
-            <WhatsAppButton label="WhatsApp Mahendran" track="about" />
-            <Link href="/buy" className="link py-3 text-center">
-              See our homes
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto mt-20 max-w-6xl px-5 md:mt-28 md:px-8">
-        <h2 className="font-display text-3xl font-medium">What MVK Housing does</h2>
-        <ul className="mt-6 grid gap-x-16 md:grid-cols-2">
-          {brandCopy.focus.map((f) => (
-            <li key={f} className="border-t border-ink/10 py-5 font-display text-xl">
-              {f}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+      <TrustSection />
+      <CtaBanner />
+    </>
   );
 }

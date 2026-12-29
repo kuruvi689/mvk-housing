@@ -1,29 +1,78 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { Selector } from "@astryxdesign/core/Selector";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { isPhone } from "@/lib/phone";
 import { whatsappHref } from "@/lib/whatsapp";
+import Breadcrumbs from "./Breadcrumbs";
 import { WhatsAppIcon } from "./WhatsAppButton";
 
-/** 10 to 15 digits, with spaces, dashes, brackets or a leading plus allowed. */
-const PHONE = /^\+?(?:[\s()-]*[0-9]){10,15}[\s)]*$/;
+type Kind = "buyer" | "seller";
+type Values = Record<string, string>;
 
-/** What is wrong with a field and how to fix it, or "" when it is fine. */
-function problem(field: IntakeField, value = ""): string {
-  if (field.required && !value.trim()) return field.type === "select" ? "Choose one option" : "Fill in this field";
-  if (field.type === "tel" && !PHONE.test(value.trim())) return "Enter a phone number with at least 10 digits";
+interface Field {
+  id: string;
+  /** Dictionary key. */
+  label: string;
+  type?: "tel" | "textarea";
+  required?: boolean;
+  /** English answers: they go to WhatsApp as they are, and the visitor sees them in their own language. */
+  options?: string[];
+  hint?: string;
+}
+
+const fields: Record<Kind, Field[]> = {
+  buyer: [
+    { id: "name", label: "fName", required: true },
+    { id: "phone", label: "fPhone", type: "tel", required: true },
+    {
+      id: "needType",
+      label: "fNeed",
+      required: true,
+      options: ["A house", "Land", "Construction on my own land", "Renovation of my house", "Consulting"],
+    },
+    { id: "location", label: "fPlace" },
+    { id: "budget", label: "fBudget", hint: "fBudgetHint" },
+    { id: "expectations", label: "fExpect", type: "textarea" },
+  ],
+  seller: [
+    { id: "name", label: "fName", required: true },
+    { id: "phone", label: "fPhone", type: "tel", required: true },
+    {
+      id: "propertyType",
+      label: "fType",
+      required: true,
+      options: ["Independent house", "Villa", "Apartment / flat", "Land / plot", "Commercial"],
+    },
+    { id: "address", label: "fAddress", required: true },
+    { id: "location", label: "fArea" },
+    { id: "configuration", label: "fConfig" },
+    { id: "area", label: "fSize" },
+    { id: "furnishing", label: "fFurnish", options: ["Furnished", "Semi-furnished", "Unfurnished", "Not applicable (land)"] },
+    { id: "price", label: "fPrice" },
+    { id: "docsReady", label: "fDocs", options: ["Yes, all ready", "Partly", "Not yet"] },
+  ],
+};
+
+const pageText = {
+  buyer: { path: "/buy", crumb: "navBuy", title: "buyPageTitle", lead: "buyPageText", form: "buyFormTitle", image: "/images/buy.webp" },
+  seller: { path: "/sell", crumb: "navSell", title: "sellPageTitle", lead: "sellPageText", form: "sellFormTitle", image: "/images/sell.webp" },
+};
+
+/** Dictionary key of what is wrong with a field, or "" when it is fine. */
+function problem(field: Field, value = ""): string {
+  if (field.required && !value.trim()) return field.options ? "fMissingChoice" : "fMissing";
+  if (field.type === "tel" && !isPhone(value.trim())) return "fBadPhone";
   return "";
 }
 
-export interface IntakeField {
-  name: string;
-  label: string;
-  type: "text" | "tel" | "select" | "textarea";
-  required?: boolean;
-  options?: string[];
-  placeholder?: string;
-}
-
-function buildWhatsAppMessage(type: "buyer" | "seller", v: Record<string, string>): string {
+function whatsappMessage(type: Kind, v: Values): string {
   const lines =
     type === "buyer"
       ? [
@@ -51,40 +100,39 @@ function buildWhatsAppMessage(type: "buyer" | "seller", v: Record<string, string
   return lines.join("\n");
 }
 
-export default function IntakeFlow({
-  type,
-  title,
-  blurb,
-  fields,
-  ctaLabel,
-}: {
-  type: "buyer" | "seller";
-  title: string;
-  blurb: string;
-  fields: IntakeField[];
-  ctaLabel: string;
-}) {
-  const [values, setValues] = useState<Record<string, string>>({});
+/** The whole first screen of the Buy and Sell pages: what we offer on the left, the short form on the right. */
+export default function IntakeFlow({ type }: { type: Kind }) {
+  const { t } = useLanguage();
+  const [values, setValues] = useState<Values>({});
+  const [errors, setErrors] = useState<Values>({});
   const [submitting, setSubmitting] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const text = pageText[type];
 
-  function check(field: IntakeField): string {
-    const message = problem(field, values[field.name]);
-    setErrors((prev) => ({ ...prev, [field.name]: message }));
+  // A service link on the home page opens this form with its answer already chosen.
+  useEffect(() => {
+    const need = new URLSearchParams(window.location.search).get("need");
+    if (type === "buyer" && need && fields.buyer[2].options!.includes(need)) setValues((prev) => ({ ...prev, needType: need }));
+  }, [type]);
+
+  const set = (id: string, value: string) => {
+    setValues((prev) => ({ ...prev, [id]: value }));
+    setErrors((prev) => ({ ...prev, [id]: "" }));
+  };
+  const check = (field: Field) => {
+    const message = problem(field, values[field.id]);
+    setErrors((prev) => ({ ...prev, [field.id]: message }));
     return message;
-  }
-
-  function setField(name: string, value: string) {
-    setValues((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-  }
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (submitting) return;
-    const invalid = fields.filter((field) => check(field));
+    const invalid = fields[type].filter(check);
     if (invalid.length > 0) {
-      document.getElementById(invalid[0].name)?.focus();
+      const first = document.getElementById(invalid[0].id);
+      first?.focus();
+      // The messages push the form down as they appear, so bring the field back into view after that.
+      requestAnimationFrame(() => first?.scrollIntoView({ block: "center" }));
       return;
     }
     setSubmitting(true);
@@ -106,87 +154,93 @@ export default function IntakeFlow({
     } finally {
       window.clearTimeout(timer);
     }
-
-    window.location.href = whatsappHref(buildWhatsAppMessage(type, values));
+    window.location.href = whatsappHref(whatsappMessage(type, values));
   }
 
-  const control =
-    "w-full rounded-[10px] border bg-cream-card px-4 py-3 text-base focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-antique";
-
-  const renderField = (field: IntakeField) => {
-    const error = errors[field.name];
+  const renderField = (field: Field) => {
+    const error = errors[field.id];
+    // No html name: a submit before the script loads would put the details in the page address.
     const shared = {
-      id: field.name,
-      // No name attribute: a submit before the script loads would put the details in the page address.
+      id: field.id,
+      label: t(field.label),
+      description: field.hint && t(field.hint),
+      // Not isRequired: every field on show is needed, so writing "Required" on each one is noise.
       "aria-required": field.required,
-      "aria-invalid": Boolean(error),
-      "aria-describedby": error ? `${field.name}-error` : undefined,
-      // Only after something was typed: tabbing past an empty field is not a mistake yet.
-      onBlur: () => values[field.name] && check(field),
-      value: values[field.name] ?? "",
-      onChange: (e: { target: { value: string } }) => setField(field.name, e.target.value),
-      className: `${control} ${error ? "border-red-700" : "border-ink/25"}`,
+      value: values[field.id] ?? "",
+      onChange: (value: string) => set(field.id, value),
+      status: error ? { type: "error" as const, message: t(error) } : undefined,
+      width: "100%",
     };
-    return (
-      <div key={field.name}>
-        <label htmlFor={field.name} className="mb-2 block font-medium">
-          {field.label}
-        </label>
-        {field.type === "select" ? (
-          <select {...shared}>
-            <option value="" disabled>
-              Select
-            </option>
-            {field.options?.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
-        ) : field.type === "textarea" ? (
-          <textarea {...shared} placeholder={field.placeholder} rows={3} />
-        ) : (
-          <input
-            {...shared}
-            type={field.type}
-            placeholder={field.placeholder}
-            autoComplete={field.type === "tel" ? "tel" : field.name === "name" ? "name" : undefined}
-          />
-        )}
-        {error && (
-          <p id={`${field.name}-error`} role="alert" className="mt-2 text-sm font-medium text-red-700">
-            {error}
-          </p>
-        )}
-      </div>
+    if (field.options) {
+      return (
+        <Selector
+          key={field.id}
+          {...shared}
+          placeholder={t("fSelect")}
+          options={field.options.map((value) => ({ value, label: t(value) }))}
+        />
+      );
+    }
+    // Only after something was typed: tabbing past an empty field is not a mistake yet.
+    const onBlur = () => {
+      if (values[field.id]) check(field);
+    };
+    return field.type === "textarea" ? (
+      <TextArea key={field.id} {...shared} rows={3} onBlur={onBlur} />
+    ) : (
+      <TextInput
+        key={field.id}
+        {...shared}
+        type={field.type ?? "text"}
+        autoComplete={field.type === "tel" ? "tel" : field.id === "name" ? "name" : undefined}
+        onBlur={onBlur}
+      />
     );
   };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-5 lg:gap-16">
-      <div className="lg:col-span-2">
-        <h2 className="font-display text-3xl font-medium leading-tight md:text-4xl">{title}</h2>
-        <p className="mt-4 max-w-md text-lg text-ink/75">{blurb}</p>
-        <p className="mt-4 max-w-md text-ink/75">Mahendran replies himself, the same day.</p>
+    <section className="grid lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-2">
+      <div className="night relative isolate flex flex-col justify-between gap-16 overflow-hidden px-5 pb-10 pt-8 md:p-10 lg:gap-24">
+        <Image src={text.image} alt="" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="-z-20 object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/50" />
+        <Breadcrumbs items={[{ name: text.crumb, path: text.path }]} />
+        <div>
+          <h1 className="max-w-xl font-display text-4xl leading-[1.1] md:text-6xl">{t(text.title)}</h1>
+          <p className="mt-4 max-w-md text-lg text-cream/85">{t(text.lead)}</p>
+        </div>
       </div>
 
-      <form noValidate onSubmit={handleSubmit} className="space-y-5 lg:col-span-3">
-        {fields.filter((f) => f.required).map(renderField)}
+      <form noValidate onSubmit={handleSubmit} className="mx-auto flex w-full min-w-0 max-w-xl flex-col justify-center gap-6 px-5 py-12 md:px-10 md:py-16">
+        <h2 className="font-display text-3xl">{t(text.form)}</h2>
+        {fields[type].filter((f) => f.required).map(renderField)}
 
         {/* Optional questions stay folded, so the form looks as short as it is. */}
-        <details className="border-y border-ink/15">
-          <summary className="cursor-pointer py-4 font-medium">Add more details (optional)</summary>
-          <div className="space-y-5 pb-6 pt-2">{fields.filter((f) => !f.required).map(renderField)}</div>
-        </details>
+        <Collapsible trigger={t("fMore")} defaultIsOpen={false} className="border-y border-ink/15">
+          <div className="flex flex-col gap-6 pb-4 pt-4">{fields[type].filter((f) => !f.required).map(renderField)}</div>
+        </Collapsible>
 
-        <button type="submit" disabled={submitting} data-testid="intake-submit" className="btn btn-primary btn-large w-full">
-          <WhatsAppIcon className="h-5 w-5" />
-          {submitting ? "Opening WhatsApp…" : ctaLabel}
-        </button>
-        <p className="text-sm text-ink/75">
-          Your details go to MVK Housing on WhatsApp and are also saved in its enquiry list.
-        </p>
+        {/* Hidden from people. Only a bot fills it, and then nothing is saved. */}
+        <input
+          type="text"
+          tabIndex={-1}
+          aria-hidden="true"
+          autoComplete="off"
+          value={values.website ?? ""}
+          onChange={(e) => set("website", e.target.value)}
+          className="absolute h-0 w-0 opacity-0"
+        />
+
+        <Button
+          type="submit"
+          variant="primary"
+          label={submitting ? t("fSending") : t("fSend")}
+          isDisabled={submitting}
+          icon={<WhatsAppIcon className="h-5 w-5" />}
+          data-testid="intake-submit"
+          className="main-action big w-full"
+        />
+        <p className="text-sm text-ink/75">{t("fPrivacy")}</p>
       </form>
-    </div>
+    </section>
   );
 }

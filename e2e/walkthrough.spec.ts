@@ -47,10 +47,10 @@ test.describe("Home walkthrough", () => {
     expect((await canvasState(page)).max).toBeGreaterThan(40);
   });
 
-  test("Skip to Projects leaves the walkthrough", async ({ page }) => {
+  test("Skip the walk leaves the walkthrough", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Skip to Projects" }).click();
-    await expect(page.getByRole("heading", { name: /One villa open now/ })).toBeInViewport({ timeout: 10_000 });
+    await page.getByRole("link", { name: "Skip the walk" }).click();
+    await expect(page.getByRole("heading", { name: "Are you buying or selling?" })).toBeInViewport({ timeout: 10_000 });
   });
 
   test("reduced motion: one still screen, no frame streaming, buttons swap the picture", async ({ page }) => {

@@ -4,4 +4,4 @@ export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://mvk-housing
 
 export const siteName = "MVK Housing";
 export const siteDescription =
-  "MVK Housing builds and resells homes across Chennai, Kanchipuram, Chengalpattu and Thiruvallur: construction, renovation, resale and property consultation.";
+  "Buy or sell a home in Chennai with MVK Housing. Ready homes, resale, land, construction and renovation across Chennai, Kanchipuram, Chengalpattu and Thiruvallur.";

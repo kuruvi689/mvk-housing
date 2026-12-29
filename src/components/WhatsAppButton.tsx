@@ -1,3 +1,7 @@
+"use client";
+
+import { Button } from "@astryxdesign/core/Button";
+import { useLanguage } from "@/i18n/LanguageProvider";
 import { whatsappHref } from "@/lib/whatsapp";
 
 export function WhatsAppIcon({ className }: { className: string }) {
@@ -10,28 +14,32 @@ export function WhatsAppIcon({ className }: { className: string }) {
 
 export const generalMessage = "Hi MVK Housing, I'd like to get in touch.";
 
-/** The one main action of the site. Gold is reserved for it, so it stands out on every page. */
+/** Opens WhatsApp with a message ready to send. Gold unless `quiet`. */
 export default function WhatsAppButton({
-  label,
+  label = "whatsappUs",
   track,
   message = generalMessage,
+  quiet = false,
   className = "",
 }: {
-  label: string;
+  /** Dictionary key. */
+  label?: string;
   track: string;
   message?: string;
+  quiet?: boolean;
   className?: string;
 }) {
+  const { t } = useLanguage();
   return (
-    <a
+    <Button
+      variant={quiet ? "secondary" : "primary"}
+      label={t(label)}
       href={whatsappHref(message)}
       target="_blank"
       rel="noopener noreferrer"
       data-wa-label={track}
-      className={`btn btn-primary ${className}`}
-    >
-      <WhatsAppIcon className="h-5 w-5" />
-      {label}
-    </a>
+      icon={<WhatsAppIcon className="h-5 w-5" />}
+      className={`${quiet ? "" : "main-action big"} ${className}`}
+    />
   );
 }

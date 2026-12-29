@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import WhatsAppButton from "./WhatsAppButton";
+import DealButtons from "./DealButtons";
 
 const FRAME_COUNT = 599;
 const PRELOAD = 20;
@@ -236,9 +235,9 @@ export default function WalkthroughHero() {
       ref={wrapperRef}
       id="walkthrough"
       aria-label={t("walkLabel")}
-      className="relative -mt-16 h-[100dvh] bg-obsidian motion-safe:h-[1100vh] motion-safe:md:h-[1400vh]"
+      className="night relative -mt-16 h-[100dvh] motion-safe:h-[1100vh] motion-safe:md:h-[1400vh]"
     >
-      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-obsidian text-cream">
+      <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
         <picture>
           <source media={TALL} srcSet={frameSrc(0, "tall")} />
           <img src={frameSrc(0, "wide")} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
@@ -264,8 +263,8 @@ export default function WalkthroughHero() {
                 {/* Phones: the bright hall behind the opening door would swallow the text. */}
                 <div aria-hidden="true" className="absolute -inset-x-5 -bottom-10 -top-16 -z-10 bg-gradient-to-t from-obsidian/75 via-obsidian/70 to-transparent md:hidden" />
                 <h1
-                  className={`max-w-2xl font-display font-medium leading-[1.1] [@media(max-height:500px)]:text-4xl ${
-                    lang === "ta" ? "text-2xl min-[360px]:text-[1.6rem] sm:text-4xl md:text-5xl" : "text-3xl min-[360px]:text-4xl sm:text-5xl md:text-6xl"
+                  className={`max-w-3xl font-display leading-[1.1] [@media(max-height:500px)]:text-4xl ${
+                    lang === "ta" ? "text-2xl min-[360px]:text-[1.6rem] sm:text-4xl md:text-5xl" : "text-4xl min-[360px]:text-[2.6rem] sm:text-6xl md:text-7xl"
                   }`}
                 >
                   {t("heroTitle")}
@@ -273,11 +272,8 @@ export default function WalkthroughHero() {
                 <p className="mt-4 max-w-xl text-sm text-cream/80 sm:text-base md:text-lg [@media(max-height:600px)]:hidden">
                   {t("heroDesc")}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <WhatsAppButton label={t("getInTouch")} track="hero" />
-                  <Link href="/buy" className="link py-3">
-                    {t("heroCtaSecondary")}
-                  </Link>
+                <div className="mt-6">
+                  <DealButtons />
                 </div>
                 <p className="mt-6 text-sm text-cream/70 motion-reduce:hidden [@media(max-height:500px)]:hidden">
                   {t("walkCue")} <span aria-hidden="true">↓</span>
@@ -285,14 +281,11 @@ export default function WalkthroughHero() {
               </>
             ) : (
               <>
-                <p className="font-display text-3xl font-medium leading-tight md:text-5xl">{t(beat.title)}</p>
-                {/* The walk ends on the main action, while the whole house is on screen. */}
+                <p className="font-display text-4xl leading-tight md:text-6xl">{t(beat.title)}</p>
+                {/* The walk ends on the two main actions, while the whole house is on screen. */}
                 {beat.to === 1 && (
-                  <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-                    <WhatsAppButton label={t("getInTouch")} track="walkthrough-end" />
-                    <Link href="/buy" className="link py-3">
-                      {t("heroCtaSecondary")}
-                    </Link>
+                  <div className="mt-6">
+                    <DealButtons />
                   </div>
                 )}
               </>
@@ -301,7 +294,7 @@ export default function WalkthroughHero() {
         ))}
 
         <a
-          href="#projects"
+          href="#start"
           className="absolute right-4 top-20 flex min-h-11 items-center rounded-full border border-cream/20 bg-obsidian/70 px-4 text-sm text-cream/90 backdrop-blur transition-colors hover:border-cream/60 md:right-8"
         >
           {t("walkSkip")}

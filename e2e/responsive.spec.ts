@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const pages = ["/", "/buy", "/sell", "/about"];
+const pages = ["/", "/buy", "/sell", "/projects", "/projects/subam-house", "/about", "/contact"];
 
 test.describe("Responsive layout", () => {
   for (const path of pages) {

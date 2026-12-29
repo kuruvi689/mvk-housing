@@ -1,66 +1,48 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import { Figtree, Marcellus, Noto_Sans_Tamil, Noto_Serif_Tamil } from "next/font/google";
 import "./globals.css";
-import { LanguageProvider } from "@/i18n/LanguageProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Providers from "@/components/Providers";
+import SkipLink from "@/components/SkipLink";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import JsonLd from "@/components/JsonLd";
 import WhatsAppTracker from "@/components/WhatsAppTracker";
 import { organizationSchema } from "@/lib/schema";
 
-const display = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const sans = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
-  display: "swap",
-});
+const display = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-display" });
+const sans = Figtree({ subsets: ["latin"], variable: "--font-sans" });
+// Only downloaded when Tamil text is on the page.
+const displayTamil = Noto_Serif_Tamil({ subsets: ["tamil"], weight: "500", variable: "--font-display-ta", preload: false });
+const sansTamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-sans-ta", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "MVK Housing | Building Spaces Made for Living",
+    default: "MVK Housing | Buy or Sell a Home in Chennai",
     template: "%s | MVK Housing",
   },
   description: siteDescription,
-  keywords: [
-    "MVK Housing",
-    "Chennai builders",
-    "houses for sale Chennai",
-    "independent house Chennai",
-    "villa Kundrathur",
-    "Moovarasampet",
-    "construction company Chennai",
-    "sell property Chennai",
-  ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: "/",
     siteName,
-    title: "MVK Housing | Building Spaces Made for Living",
+    title: "MVK Housing | Buy or Sell a Home in Chennai",
     description: siteDescription,
   },
   twitter: {
     card: "summary_large_image",
-    title: "MVK Housing | Building Spaces Made for Living",
+    title: "MVK Housing | Buy or Sell a Home in Chennai",
     description: siteDescription,
   },
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1c1815",
+  themeColor: "#0a0906",
   width: "device-width",
   initialScale: 1,
 };
@@ -69,19 +51,21 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body className="font-sans antialiased bg-cream text-ink min-h-screen flex flex-col">
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${display.variable} ${sans.variable} ${displayTamil.variable} ${sansTamil.variable}`}
+    >
+      <body className="font-sans antialiased">
         <JsonLd data={organizationSchema()} />
         <WhatsAppTracker />
-        <LanguageProvider>
-          <a href="#main" className="btn btn-dark fixed left-4 top-2 z-[60] -translate-y-20 focus:translate-y-0">
-            Skip to content
-          </a>
+        <Providers>
+          <SkipLink />
           <Header />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
+          <main id="main" tabIndex={-1} className="outline-none">{children}</main>
           <Footer />
           <WhatsAppFloat />
-        </LanguageProvider>
+        </Providers>
       </body>
     </html>
   );
