@@ -109,7 +109,7 @@ export const dictionary: Record<Lang, Record<string, string>> = {
     navContact: "தொடர்பு",
     walkLabel: "வீட்டின் உலா",
     walkCue: "உள்ளே செல்ல கீழே உருட்டுங்கள்",
-    walkSkip: "திட்டங்களுக்குச் செல்ல",
+    walkSkip: "திட்டங்கள்",
     walkNote: "மாதிரிக் காட்சி",
     walkLiving: "வரவேற்பறை & உணவறை",
     walkKitchen: "நவீன சமையலறை",

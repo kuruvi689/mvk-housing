@@ -21,7 +21,7 @@ export default function Breadcrumbs({
                 </span>
               ) : (
                 <>
-                  <Link href={item.path} className="text-ink/70 hover:text-ink hover:underline">
+                  <Link href={item.path} className="-my-3 py-3 text-ink/70 hover:text-ink hover:underline">
                     {item.name}
                   </Link>
                   <span className="text-ink/70" aria-hidden>

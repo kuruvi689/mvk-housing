@@ -37,7 +37,7 @@ export default function ContactPage() {
               <dt className="text-ink/75">{r.label}</dt>
               <dd className="figures break-words text-lg sm:col-span-3">
                 {r.href ? (
-                  <a href={r.href} className="link">
+                  <a href={r.href} className="link -my-2.5 inline-block py-2.5">
                     {r.value}
                   </a>
                 ) : (

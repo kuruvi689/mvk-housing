@@ -27,7 +27,7 @@ export default function BuyPage() {
         <ProjectGrid />
       </section>
 
-      <section id="tell-us" className="scroll-mt-16 bg-cream-soft py-20 md:py-28">
+      <section className="bg-cream-soft py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
         <IntakeFlow
           type="buyer"

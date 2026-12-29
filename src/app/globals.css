@@ -4,11 +4,21 @@
 
 html {
   scroll-behavior: smooth;
+  /* Height of the sticky header, so a link target or focused field is never hidden behind it. */
+  scroll-padding-top: 4rem;
+}
+
+a,
+button,
+summary {
+  touch-action: manipulation;
 }
 
 body {
   background-color: #f6f1e7;
   color: #1c1815;
+  /* Long Tamil words must not push the page sideways on the smallest phones. */
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -64,7 +74,6 @@ html[lang="ta"] .font-display {
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .reading-scroll {
     scroll-snap-type: y proximity;
-    scroll-padding-top: 4rem;
   }
   .reading-scroll main section:not(#walkthrough) {
     scroll-snap-align: start;

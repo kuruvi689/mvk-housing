@@ -36,12 +36,23 @@ test("seller form: optional details are folded away but still sent", async ({ pa
   expect(sent(page)).toContain("Expected price: ₹85 Lakhs");
 });
 
+test("mistakes are explained next to the field, focus goes to the first one, and nothing is sent", async ({ page }) => {
+  await fake(page);
+  await page.goto("/sell");
+  await page.getByTestId("intake-submit").click();
+  await expect(page.getByLabel("Your name")).toBeFocused();
+  await expect(page.locator("form [role=alert]")).toHaveCount(4);
+  await page.getByLabel("Your name").fill("Test Seller");
+  await expect(page.locator("form [role=alert]")).toHaveCount(3);
+  await expect(page).toHaveURL(/\/sell$/);
+});
+
 test("phone field refuses letters and short numbers, accepts common formats", async ({ page }) => {
   await page.goto("/sell");
   const phone = page.getByLabel("Phone number");
-  const valid = () => phone.evaluate((el) => (el as HTMLInputElement).checkValidity());
   for (const [value, ok] of [["abc", false], ["98765", false], ["9876543210", true], ["+91 98765-43210", true], ["(044) 2345 6789", true]] as const) {
     await phone.fill(value);
-    expect(await valid(), value).toBe(ok);
+    await phone.blur();
+    await expect(phone, value).toHaveAttribute("aria-invalid", String(!ok));
   }
 });

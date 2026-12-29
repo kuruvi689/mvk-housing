@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { whatsappHref } from "@/lib/whatsapp";
 import { generalMessage, WhatsAppIcon } from "./WhatsAppButton";
 
-/** Phones only: the desktop header always shows the WhatsApp link. Steps aside while a gold WhatsApp button is on screen. */
+/** Phones and tablets: the desktop header always shows the WhatsApp link. Steps aside while a gold WhatsApp button is on screen. */
 export default function WhatsAppFloat() {
   const path = usePathname();
   const [shown, setShown] = useState(false);
@@ -21,6 +21,7 @@ export default function WhatsAppFloat() {
   }, [path]);
 
   return (
+    <aside aria-label="WhatsApp">
     <a
       href={whatsappHref(generalMessage)}
       target="_blank"
@@ -28,11 +29,12 @@ export default function WhatsAppFloat() {
       aria-label="Chat on WhatsApp"
       data-wa-label="floating-button"
       data-testid="whatsapp-float"
-      className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-opacity duration-200 md:hidden ${
+      className={`fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-opacity duration-200 lg:hidden ${
         shown ? "" : "invisible opacity-0"
       }`}
     >
       <WhatsAppIcon className="h-7 w-7" />
     </a>
+    </aside>
   );
 }

@@ -74,8 +74,11 @@ export default function RootLayout({
         <JsonLd data={organizationSchema()} />
         <WhatsAppTracker />
         <LanguageProvider>
+          <a href="#main" className="btn btn-dark fixed left-4 top-2 z-[60] -translate-y-20 focus:translate-y-0">
+            Skip to content
+          </a>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
           <Footer />
           <WhatsAppFloat />
         </LanguageProvider>

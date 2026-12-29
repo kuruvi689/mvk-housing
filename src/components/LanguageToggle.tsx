@@ -11,7 +11,7 @@ export default function LanguageToggle() {
         type="button"
         onClick={() => setLang("en")}
         aria-pressed={lang === "en"}
-        className={`px-3 py-2 transition-colors ${
+        className={`min-h-11 px-4 lg:min-h-9 lg:px-3 transition-colors ${
           lang === "en" ? "bg-ink/10 text-ink" : "text-ink/70 hover:text-ink"
         }`}
       >
@@ -21,7 +21,7 @@ export default function LanguageToggle() {
         type="button"
         onClick={() => setLang("ta")}
         aria-pressed={lang === "ta"}
-        className={`px-3 py-2 transition-colors ${
+        className={`min-h-11 px-4 lg:min-h-9 lg:px-3 transition-colors ${
           lang === "ta" ? "bg-ink/10 text-ink" : "text-ink/70 hover:text-ink"
         }`}
       >

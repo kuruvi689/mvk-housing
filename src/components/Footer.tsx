@@ -16,7 +16,7 @@ export default function Footer() {
     { href: "/contact", label: t("navContact") },
   ];
   const heading = "mb-3 text-sm font-medium text-cream";
-  const list = "space-y-1 text-sm text-cream/75 [&_a]:inline-block [&_a]:py-1 [&_a:hover]:text-cream [&_a:hover]:underline";
+  const list = "text-sm text-cream/75 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center lg:[&_a]:min-h-8 [&_a:hover]:text-cream [&_a:hover]:underline";
 
   return (
     <footer id="contact" className="border-t border-cream/10 bg-obsidian text-cream">

@@ -257,18 +257,20 @@ export default function WalkthroughHero() {
             }}
             data-testid={`walk-caption-${i}`}
             style={i === 0 ? undefined : { opacity: 0, visibility: "hidden" }}
-            className="absolute bottom-40 left-5 right-5 md:bottom-28 md:left-12 [@media(max-height:500px)]:bottom-20"
+            className="absolute bottom-40 left-5 right-5 isolate md:bottom-28 md:left-12 [@media(max-height:500px)]:bottom-20"
           >
             {i === 0 ? (
               <>
+                {/* Phones: the bright hall behind the opening door would swallow the text. */}
+                <div aria-hidden="true" className="absolute -inset-x-5 -bottom-10 -top-16 -z-10 bg-gradient-to-t from-obsidian/75 via-obsidian/70 to-transparent md:hidden" />
                 <h1
                   className={`max-w-2xl font-display font-medium leading-[1.1] [@media(max-height:500px)]:text-4xl ${
-                    lang === "ta" ? "text-[1.6rem] sm:text-4xl md:text-5xl" : "text-4xl sm:text-5xl md:text-6xl"
+                    lang === "ta" ? "text-2xl min-[360px]:text-[1.6rem] sm:text-4xl md:text-5xl" : "text-3xl min-[360px]:text-4xl sm:text-5xl md:text-6xl"
                   }`}
                 >
                   {t("heroTitle")}
                 </h1>
-                <p className="mt-4 max-w-xl text-sm text-cream/80 sm:text-base md:text-lg [@media(max-height:500px)]:hidden">
+                <p className="mt-4 max-w-xl text-sm text-cream/80 sm:text-base md:text-lg [@media(max-height:600px)]:hidden">
                   {t("heroDesc")}
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -300,11 +302,11 @@ export default function WalkthroughHero() {
 
         <a
           href="#projects"
-          className="absolute right-4 top-20 rounded-full border border-cream/20 bg-obsidian/60 px-4 py-2 text-xs text-cream/90 backdrop-blur transition-colors hover:border-cream/60 md:right-8"
+          className="absolute right-4 top-20 flex min-h-11 items-center rounded-full border border-cream/20 bg-obsidian/70 px-4 text-sm text-cream/90 backdrop-blur transition-colors hover:border-cream/60 md:right-8"
         >
           {t("walkSkip")}
         </a>
-        <p className="absolute left-5 top-[5.6rem] text-[11px] text-cream/90 [text-shadow:0_1px_3px_#0A0906] md:left-12">
+        <p className="absolute left-4 top-[5.5rem] rounded-md bg-obsidian/70 px-2 py-1 text-xs text-cream md:left-12">
           {t("walkNote")}
         </p>
 
@@ -319,7 +321,7 @@ export default function WalkthroughHero() {
               type="button"
               aria-current={i === active ? "true" : undefined}
               onClick={() => goRef.current(beat.jump)}
-              className={`whitespace-nowrap rounded-full px-2 py-2.5 text-[11px] transition-colors sm:px-3 md:px-4 md:text-sm ${
+              className={`whitespace-nowrap rounded-full min-h-11 px-2 text-xs transition-colors sm:px-3 md:px-4 md:text-sm ${
                 i === active ? "bg-cream/20 text-cream" : "text-cream/75 hover:text-cream"
               }`}
             >

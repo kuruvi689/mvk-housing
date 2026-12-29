@@ -47,7 +47,7 @@ export default function ProjectGrid() {
                 type="button"
                 aria-pressed={group.value === f}
                 onClick={() => (group.set as (v: string) => void)(f)}
-                className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                className={`min-h-11 rounded-md px-3 text-sm transition-colors ${
                   group.value === f ? "bg-ink text-cream" : "text-ink/75 hover:text-ink"
                 }`}
               >

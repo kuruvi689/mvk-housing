@@ -27,7 +27,7 @@ export default function Header() {
       href={link.href}
       onClick={() => setOpen(false)}
       aria-current={path === link.href ? "page" : undefined}
-      className="py-3 text-ink/75 underline-offset-8 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline md:py-2 md:text-sm"
+      className="py-3 text-ink/75 underline-offset-8 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline lg:py-2 lg:text-sm"
     >
       {link.label}
     </Link>
@@ -50,13 +50,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream text-ink">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
-        <Link href="/" className="flex shrink-0 items-center">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center">
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">{nav}</nav>
+        <nav className="hidden items-center gap-5 lg:flex xl:gap-8">{nav}</nav>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 lg:flex">
           <LanguageToggle />
           {whatsapp("header", "min-h-10 px-4 py-1.5 text-sm")}
         </div>
@@ -66,7 +66,7 @@ export default function Header() {
           aria-label="Toggle menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="-mr-2 p-3 text-ink md:hidden"
+          className="-mr-2 min-h-11 p-3 text-ink lg:hidden"
         >
           <span className="mb-1.5 block h-0.5 w-6 bg-current" />
           <span className="mb-1.5 block h-0.5 w-6 bg-current" />
@@ -75,7 +75,7 @@ export default function Header() {
       </div>
 
       {open && (
-        <div className="flex flex-col border-t border-ink/10 bg-cream px-5 pb-5 pt-2 md:hidden">
+        <div className="flex flex-col border-t border-ink/10 bg-cream px-5 pb-5 pt-2 lg:hidden">
           {nav}
           <div className="mt-3 flex items-center justify-between gap-4 border-t border-ink/10 pt-4">
             <LanguageToggle />
