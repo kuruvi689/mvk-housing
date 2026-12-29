@@ -80,7 +80,7 @@ export function projectSchema(project: Project) {
     name: `${project.name}, ${project.location}`,
     url: `${siteUrl}/projects/${project.slug}`,
     description: project.description,
-    image: `${siteUrl}${project.image}`,
+    ...(project.image && { image: `${siteUrl}${project.image}` }),
     provider: { "@id": `${siteUrl}/#business` },
     about: {
       "@type": project.bhk === "4BHK" ? "SingleFamilyResidence" : "House",

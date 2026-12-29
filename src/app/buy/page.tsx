@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import ProjectGrid from "@/components/ProjectGrid";
 import IntakeFlow from "@/components/IntakeFlow";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
+import PageHeader from "@/components/PageHeader";
 import { projectListSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -17,35 +17,26 @@ export default function BuyPage() {
   return (
     <div>
       <JsonLd data={projectListSchema()} />
-      <section className="bg-ink text-cream py-16 md:py-24">
-        <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Projects", path: "/buy" }]} />
-          <p className="mt-8 text-xs uppercase tracking-[0.3em] text-gold">For Buyers</p>
-          <h1 className="mt-3 font-display text-4xl md:text-5xl font-semibold">
-            Find Your Home
-          </h1>
-          <p className="mt-3 max-w-xl text-cream/60">
-            Browse completed work and current listings across Chennai, Kanchipuram, Chengalpattu
-            and Thiruvallur.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        crumbs={[{ name: "Projects", path: "/buy" }]}
+        title="Homes by MVK Housing"
+        lead="One villa is open for enquiry now. The other two are delivered, so you can see how we build."
+      />
 
-      <section className="mx-auto max-w-5xl px-5 md:px-8 py-14 md:py-20">
+      <section className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-12">
         <ProjectGrid />
       </section>
 
-      <section className="border-t border-ink/10 bg-cream-soft px-5 md:px-8 py-20 md:py-28">
+      <section id="tell-us" className="scroll-mt-16 bg-cream-soft py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
         <IntakeFlow
           type="buyer"
-          title="Not sure which project yet?"
-          blurb="Tell us what you're looking for — a ready home, land, a custom build on your own plot, or just advice — and we'll match you with the right option."
-          ctaLabel="Share Your Requirement →"
+          title="Looking for something else?"
+          blurb="Tell Mahendran what you want: a ready home, land, a house on your own plot, or just advice."
+          ctaLabel="Send on WhatsApp"
           fields={[
             { name: "name", label: "Your name", type: "text", required: true },
             { name: "phone", label: "Phone number", type: "tel", required: true },
-            { name: "location", label: "Preferred location", type: "text" },
-            { name: "budget", label: "Your budget", type: "text", placeholder: "e.g. ₹50L – ₹75L" },
             {
               name: "needType",
               label: "What you need",
@@ -53,13 +44,12 @@ export default function BuyPage() {
               required: true,
               options: ["A house", "Land", "Construction on my own land", "Consulting"],
             },
-            {
-              name: "expectations",
-              label: "Expectations — area in sq.ft, 2BHK / 3BHK / etc.",
-              type: "textarea",
-            },
+            { name: "location", label: "Preferred location", type: "text" },
+            { name: "budget", label: "Your budget", type: "text", placeholder: "e.g. ₹50L to ₹75L" },
+            { name: "expectations", label: "Size and rooms, e.g. 1,200 sq.ft, 3BHK", type: "textarea" },
           ]}
         />
+        </div>
       </section>
     </div>
   );

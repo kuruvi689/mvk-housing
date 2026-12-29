@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { whatsappHref } from "@/lib/whatsapp";
+import WhatsAppButton from "./WhatsAppButton";
 
 const FRAME_COUNT = 599;
 const PRELOAD = 20;
@@ -120,7 +120,8 @@ export default function WalkthroughHero() {
     const load = async (i: number) => {
       requested.add(i);
       try {
-        const response = await fetch(frameSrc(i, set));
+        // Low priority: a click on a link must never wait behind the frames.
+        const response = await fetch(frameSrc(i, set), { priority: "low" });
         if (!response.ok || stopped) return;
         blobs[i] = await response.blob();
         decodeNearby();
@@ -233,6 +234,7 @@ export default function WalkthroughHero() {
     // -mt-16 slides the first screen under the 4rem sticky header, so it is not cut off at the bottom.
     <section
       ref={wrapperRef}
+      id="walkthrough"
       aria-label={t("walkLabel")}
       className="relative -mt-16 h-[100dvh] bg-obsidian motion-safe:h-[1100vh] motion-safe:md:h-[1400vh]"
     >
@@ -259,35 +261,21 @@ export default function WalkthroughHero() {
           >
             {i === 0 ? (
               <>
-                <p className="text-xs uppercase tracking-widest text-gold-antique [@media(max-height:700px)]:hidden">{t("heroEyebrow")}</p>
                 <h1
-                  className={`mt-4 font-display font-medium leading-[1.1] [@media(max-height:500px)]:text-4xl ${
-                    lang === "ta" ? "text-[1.6rem] min-[400px]:text-3xl md:text-5xl" : "text-4xl sm:text-5xl md:text-6xl"
+                  className={`max-w-2xl font-display font-medium leading-[1.1] [@media(max-height:500px)]:text-4xl ${
+                    lang === "ta" ? "text-[1.6rem] sm:text-4xl md:text-5xl" : "text-4xl sm:text-5xl md:text-6xl"
                   }`}
                 >
-                  {t("heroTitleLine1")}
-                  <br />
-                  <span className="italic text-gold-antique">{t("heroTitleLine2")}</span>
+                  {t("heroTitle")}
                 </h1>
                 <p className="mt-4 max-w-xl text-sm text-cream/80 sm:text-base md:text-lg [@media(max-height:500px)]:hidden">
                   {t("heroDesc")}
                 </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/buy"
-                    className="rounded-full bg-gold-antique px-5 py-3 text-sm font-medium text-obsidian sm:px-6 sm:text-base transition-colors hover:bg-gold-light"
-                  >
-                    {t("heroCtaPrimary")}
-                  </Link>
-                  <a
-                    href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-wa-label="hero"
-                    className="rounded-full border border-cream/40 px-5 py-3 text-sm font-medium text-cream sm:px-6 sm:text-base transition-colors hover:border-gold-antique hover:text-gold-antique"
-                  >
+                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <WhatsAppButton label={t("getInTouch")} track="hero" />
+                  <Link href="/buy" className="link py-3">
                     {t("heroCtaSecondary")}
-                  </a>
+                  </Link>
                 </div>
                 <p className="mt-6 text-sm text-cream/70 motion-reduce:hidden [@media(max-height:500px)]:hidden">
                   {t("walkCue")} <span aria-hidden="true">↓</span>
@@ -295,8 +283,16 @@ export default function WalkthroughHero() {
               </>
             ) : (
               <>
-                <span aria-hidden="true" className="block h-px w-12 bg-gold-antique" />
-                <p className="mt-4 font-display text-3xl font-medium leading-tight md:text-5xl">{t(beat.title)}</p>
+                <p className="font-display text-3xl font-medium leading-tight md:text-5xl">{t(beat.title)}</p>
+                {/* The walk ends on the main action, while the whole house is on screen. */}
+                {beat.to === 1 && (
+                  <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <WhatsAppButton label={t("getInTouch")} track="walkthrough-end" />
+                    <Link href="/buy" className="link py-3">
+                      {t("heroCtaSecondary")}
+                    </Link>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -304,7 +300,7 @@ export default function WalkthroughHero() {
 
         <a
           href="#projects"
-          className="absolute right-4 top-20 rounded-full border border-cream/20 bg-obsidian/60 px-4 py-2 text-xs text-cream/90 backdrop-blur transition-colors hover:border-gold-antique hover:text-gold-antique md:right-8"
+          className="absolute right-4 top-20 rounded-full border border-cream/20 bg-obsidian/60 px-4 py-2 text-xs text-cream/90 backdrop-blur transition-colors hover:border-cream/60 md:right-8"
         >
           {t("walkSkip")}
         </a>
@@ -324,7 +320,7 @@ export default function WalkthroughHero() {
               aria-current={i === active ? "true" : undefined}
               onClick={() => goRef.current(beat.jump)}
               className={`whitespace-nowrap rounded-full px-2 py-2.5 text-[11px] transition-colors sm:px-3 md:px-4 md:text-sm ${
-                i === active ? "bg-gold-antique text-obsidian" : "text-cream/80 hover:text-gold-antique"
+                i === active ? "bg-cream/20 text-cream" : "text-cream/75 hover:text-cream"
               }`}
             >
               {t(beat.nav)}

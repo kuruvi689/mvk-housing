@@ -13,6 +13,4 @@ export const brandCopy = {
     "Homes & Apartments",
     "Real Estate Consultancy",
   ],
-  vision: "From Land to Lifestyle — creating better spaces and better futures.",
-  tagline: "Your Dream. Our Commitment.",
 };

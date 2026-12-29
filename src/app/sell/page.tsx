@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import IntakeFlow from "@/components/IntakeFlow";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import PageHeader from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Sell Your Property",
@@ -13,28 +13,21 @@ export const metadata: Metadata = {
 export default function SellPage() {
   return (
     <div>
-      <section className="bg-ink text-cream py-16 md:py-24">
-        <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Sell Your Property", path: "/sell" }]} />
-          <p className="mt-8 text-xs uppercase tracking-[0.3em] text-gold">For Sellers</p>
-          <h1 className="mt-3 font-display text-4xl md:text-5xl font-semibold">
-            Sell Your Property
-          </h1>
-          <p className="mt-3 max-w-xl text-cream/60">
-            No browsing, no sales pitch &mdash; just tell us about your property and we&rsquo;ll
-            take it from there.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        crumbs={[{ name: "Sell", path: "/sell" }]}
+        title="Sell your property in confidence"
+        lead="Four details are enough to start. They go straight to Mahendran, with no public listing."
+      />
 
-      <section className="mx-auto max-w-5xl px-5 md:px-8 py-20 md:py-28">
+      <section className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:pb-28 md:pt-16">
         <IntakeFlow
           type="seller"
-          title="Sell your property"
-          blurb="Confidential, direct to Mahendran — no public listing."
-          ctaLabel="Fill Property Details →"
+          title="About your property"
+          blurb="Fill in the four fields and WhatsApp opens with your message ready to send."
+          ctaLabel="Send on WhatsApp"
           fields={[
             { name: "name", label: "Your name", type: "text", required: true },
+            { name: "phone", label: "Phone number", type: "tel", required: true },
             {
               name: "propertyType",
               label: "Property type",
@@ -43,9 +36,8 @@ export default function SellPage() {
               options: ["Independent house", "Villa", "Apartment / flat", "Land / plot", "Commercial"],
             },
             { name: "address", label: "Exact address of the property", type: "text", required: true },
-            { name: "phone", label: "Phone number", type: "tel", required: true },
             { name: "location", label: "General location / locality", type: "text" },
-            { name: "configuration", label: "Configuration — 2BHK / 3BHK / etc.", type: "text" },
+            { name: "configuration", label: "Rooms, e.g. 2BHK or 3BHK", type: "text" },
             { name: "area", label: "Area in sq.ft", type: "text" },
             {
               name: "furnishing",

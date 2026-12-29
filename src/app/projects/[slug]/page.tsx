@@ -3,11 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { projects } from "@/data/projects";
-import { whatsappHref } from "@/lib/whatsapp";
 import { projectSchema } from "@/lib/schema";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import PageHeader from "@/components/PageHeader";
 import JsonLd from "@/components/JsonLd";
 import ProjectCard from "@/components/ProjectCard";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -28,7 +28,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       title: `${project.name} | MVK Housing`,
       description,
       url: `/projects/${project.slug}`,
-      images: [{ url: project.image, alt: project.name }],
+      // Without its own photo the project uses the general share image.
+      images: [{ url: project.image ?? "/opengraph-image.png", alt: project.name }],
     },
     twitter: { title: `${project.name} | MVK Housing`, description },
   };
@@ -41,101 +42,83 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
   const isCompleted = project.status === "completed";
   const waMessage = isCompleted
     ? `Hi MVK Housing, I saw ${project.name} on your website and would like a similar home.`
-    : `Hi MVK Housing, I'm interested in ${project.name} (${project.bhk}, ${project.price}).`;
+    : `Hi MVK Housing, I'm interested in ${project.name} (${project.bhk}, ${project.price}). Can you send me photos?`;
   const others = projects.filter((p) => p.slug !== project.slug);
+
+  const facts = [
+    { label: "Rooms", value: project.bhk },
+    { label: "Area", value: `${project.areaSqft.toLocaleString("en-IN")} sq.ft` },
+    { label: "Homes", value: project.units },
+    { label: "Status", value: project.statusLabel },
+  ];
 
   return (
     <div>
       <JsonLd data={projectSchema(project)} />
+      <PageHeader
+        crumbs={[
+          { name: "Projects", path: "/buy" },
+          { name: project.name, path: `/projects/${project.slug}` },
+        ]}
+        title={project.name}
+        lead={project.description}
+      />
 
-      <section className="bg-ink text-cream">
-        <div className="mx-auto max-w-5xl px-5 md:px-8 pt-10 pb-12 md:pt-14">
-          <Breadcrumbs
-            items={[
-              { name: "Home", path: "/" },
-              { name: "Projects", path: "/buy" },
-              { name: project.name, path: `/projects/${project.slug}` },
-            ]}
-          />
-          <p className="mt-8 text-xs uppercase tracking-[0.3em] text-gold">
-            {isCompleted ? "Completed Project" : "Now Enquiring"}
-          </p>
-          <h1 className="mt-3 font-display text-4xl md:text-5xl font-semibold">{project.name}</h1>
-          <p className="mt-2 text-cream/60">{project.location}</p>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-5 md:px-8 py-12 md:py-16 grid gap-10 md:grid-cols-5">
-        <div className="md:col-span-3">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-ink/10">
+      <section className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:px-8 md:py-14 lg:grid-cols-5">
+        {project.image && (
+          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl lg:col-span-3 lg:aspect-auto lg:min-h-[32rem]">
             <Image
               src={project.image}
               alt={`${project.name}, ${project.bhk} home at ${project.location}`}
               fill
               priority
-              sizes="(min-width: 768px) 60vw, 100vw"
+              sizes="(min-width: 1024px) 60vw, 100vw"
               className="object-cover"
             />
           </div>
-          <p className="mt-6 text-ink/70 leading-relaxed">{project.description}</p>
-        </div>
+        )}
 
-        <aside className="md:col-span-2">
-          <div className="rounded-2xl border border-ink/10 bg-cream-card p-6 md:sticky md:top-24">
-            <p className="font-display text-3xl text-gold-dark">{project.price}</p>
-            <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-ink/10 py-5 text-sm">
-              <div>
-                <dt className="text-ink/40">Configuration</dt>
-                <dd className="mt-1 font-medium">{project.bhk}</dd>
+        <div
+          className={`rounded-2xl p-6 md:p-10 ${project.image ? "lg:col-span-2" : "lg:col-span-5"} ${
+            isCompleted ? "border border-ink/10 bg-cream-card" : "bg-obsidian text-cream"
+          }`}
+        >
+          <p className="opacity-80">{project.location}</p>
+          <p className={`figures mt-3 font-display font-medium ${isCompleted ? "text-3xl" : "text-5xl md:text-6xl"}`}>
+            {project.price}
+          </p>
+          <dl className={`mt-8 grid grid-cols-2 gap-6 ${project.image ? "" : "md:grid-cols-4"}`}>
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt className="text-sm opacity-75">{f.label}</dt>
+                <dd className="figures mt-1 text-lg font-medium">{f.value}</dd>
               </div>
-              <div>
-                <dt className="text-ink/40">Area</dt>
-                <dd className="mt-1 font-medium">{project.areaSqft.toLocaleString("en-IN")} sq.ft</dd>
-              </div>
-              <div>
-                <dt className="text-ink/40">Units</dt>
-                <dd className="mt-1 font-medium">{project.units}</dd>
-              </div>
-              <div>
-                <dt className="text-ink/40">Status</dt>
-                <dd className="mt-1 font-medium">{project.statusLabel}</dd>
-              </div>
-            </dl>
-            <a
-              href={whatsappHref(waMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-wa-label={`project:${project.slug}`}
-              className="mt-6 block w-full rounded-full bg-gold py-3 text-center font-medium text-ink hover:bg-gold-light transition-colors"
-            >
-              {isCompleted ? "Ask about a similar home" : `Enquire about ${project.name}`}
-            </a>
-            <p className="mt-3 text-center text-xs text-ink/40">
-              Mahendran replies personally, the same day.
-            </p>
-          </div>
-        </aside>
+            ))}
+          </dl>
+          <WhatsAppButton
+            label={isCompleted ? "Ask for a similar home" : "Ask for photos on WhatsApp"}
+            track={`project:${project.slug}`}
+            message={waMessage}
+            className={`btn-large mt-10 w-full ${project.image ? "" : "md:w-auto"}`}
+          />
+          <p className="mt-4 text-sm opacity-80">Mahendran replies himself, the same day.</p>
+        </div>
       </section>
 
-      <section className="border-t border-ink/10 bg-cream-soft py-14 md:py-20">
-        <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <h2 className="font-display text-2xl md:text-3xl font-semibold">More MVK Housing projects</h2>
+      <section className="bg-cream-soft py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
+          <h2 className="font-display text-3xl font-medium">Other homes by MVK</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             {others.map((p) => (
               <ProjectCard key={p.slug} project={p} />
             ))}
           </div>
-          <div className="mt-10 flex flex-wrap gap-4 text-sm">
-            <Link href="/buy" className="rounded-full border border-ink/15 px-5 py-2.5 hover:border-gold">
-              See all projects &rarr;
+          <p className="mt-10 text-lg">
+            Selling a property?{" "}
+            <Link href="/sell" className="link">
+              Share the details
             </Link>
-            <Link href="/sell" className="rounded-full border border-ink/15 px-5 py-2.5 hover:border-gold">
-              Selling a property? &rarr;
-            </Link>
-            <Link href="/contact" className="rounded-full border border-ink/15 px-5 py-2.5 hover:border-gold">
-              Contact us &rarr;
-            </Link>
-          </div>
+          </p>
         </div>
       </section>
     </div>

@@ -1,53 +1,64 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import LanguageToggle from "./LanguageToggle";
 import { whatsappHref } from "@/lib/whatsapp";
+import LanguageToggle from "./LanguageToggle";
 import Logo from "./Logo";
+import { generalMessage, WhatsAppIcon } from "./WhatsAppButton";
 
 export default function Header() {
   const { t } = useLanguage();
+  const path = usePathname();
   const [open, setOpen] = useState(false);
 
   const links = [
     { href: "/buy", label: t("navProjects") },
-    { href: "/about", label: t("navAbout") },
     { href: "/sell", label: t("navSeller") },
+    { href: "/about", label: t("navAbout") },
     { href: "/contact", label: t("navContact") },
   ];
 
+  const nav = links.map((link) => (
+    <Link
+      key={link.href}
+      href={link.href}
+      onClick={() => setOpen(false)}
+      aria-current={path === link.href ? "page" : undefined}
+      className="py-3 text-ink/75 underline-offset-8 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline md:py-2 md:text-sm"
+    >
+      {link.label}
+    </Link>
+  ));
+
+  // Outlined on purpose: the gold button belongs to the page itself.
+  const whatsapp = (label: string, className: string) => (
+    <a
+      href={whatsappHref(generalMessage)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-wa-label={label}
+      className={`btn btn-secondary ${className}`}
+    >
+      <WhatsAppIcon className="h-4 w-4" />
+      {t("getInTouch")}
+    </a>
+  );
+
   return (
-    <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur border-b border-ink/10 text-ink">
-      <div className="mx-auto max-w-7xl px-5 md:px-8 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center shrink-0">
-          <Logo tagline="Chennai Residences" />
+    <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream text-ink">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8">
+        <Link href="/" className="flex shrink-0 items-center">
+          <Logo />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
-          {links.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="text-sm text-ink/70 hover:text-gold-dark transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <nav className="hidden items-center gap-8 md:flex">{nav}</nav>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden items-center gap-4 md:flex">
           <LanguageToggle />
-          <a
-            href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-wa-label="header"
-            className="rounded-full bg-gold px-5 py-2 text-sm font-medium text-ink hover:bg-gold-light transition-colors"
-          >
-            {t("getInTouch")}
-          </a>
+          {whatsapp("header", "min-h-10 px-4 py-1.5 text-sm")}
         </div>
 
         <button
@@ -55,37 +66,20 @@ export default function Header() {
           aria-label="Toggle menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="md:hidden text-ink p-2 -mr-2"
+          className="-mr-2 p-3 text-ink md:hidden"
         >
-          <span className="block w-6 h-px bg-current mb-1.5" />
-          <span className="block w-6 h-px bg-current mb-1.5" />
-          <span className="block w-6 h-px bg-current" />
+          <span className="mb-1.5 block h-0.5 w-6 bg-current" />
+          <span className="mb-1.5 block h-0.5 w-6 bg-current" />
+          <span className="block h-0.5 w-6 bg-current" />
         </button>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-ink/10 px-5 py-4 flex flex-col gap-4 bg-cream">
-          {links.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="text-sm text-ink/70 hover:text-gold-dark transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="flex items-center justify-between pt-2 border-t border-ink/10">
+        <div className="flex flex-col border-t border-ink/10 bg-cream px-5 pb-5 pt-2 md:hidden">
+          {nav}
+          <div className="mt-3 flex items-center justify-between gap-4 border-t border-ink/10 pt-4">
             <LanguageToggle />
-            <a
-              href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-wa-label="header-mobile"
-              className="rounded-full bg-gold px-4 py-2 text-sm font-medium text-ink"
-            >
-              {t("getInTouch")}
-            </a>
+            {whatsapp("header-mobile", "text-sm")}
           </div>
         </div>
       )}

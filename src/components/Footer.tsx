@@ -1,36 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { useLanguage } from "@/i18n/LanguageProvider";
-import { whatsappHref } from "@/lib/whatsapp";
-import Logo from "./Logo";
 import { projects } from "@/data/projects";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import { contact } from "@/lib/schema";
+import Logo from "./Logo";
 
 export default function Footer() {
   const { t } = useLanguage();
+  const pages = [
+    { href: "/", label: t("navHome") },
+    { href: "/buy", label: t("navProjects") },
+    { href: "/sell", label: t("navSeller") },
+    { href: "/about", label: t("navAbout") },
+    { href: "/contact", label: t("navContact") },
+  ];
+  const heading = "mb-3 text-sm font-medium text-cream";
+  const list = "space-y-1 text-sm text-cream/75 [&_a]:inline-block [&_a]:py-1 [&_a:hover]:text-cream [&_a:hover]:underline";
 
   return (
-    <footer id="contact" className="bg-ink border-t border-gold/15">
-      <div className="mx-auto max-w-7xl px-5 md:px-8 py-14 grid gap-10 md:grid-cols-4">
+    <footer id="contact" className="border-t border-cream/10 bg-obsidian text-cream">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:px-8 lg:grid-cols-4">
         <div>
-          <Logo className="h-9" />
-          <p className="mt-3 text-sm text-ink-50/60 max-w-xs">{t("footerTagline")}</p>
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm text-cream/75">{t("footerTagline")}</p>
         </div>
 
         <div>
-          <h3 className="text-xs uppercase tracking-widest text-gold/80 mb-4">Quick Links</h3>
-          <ul className="space-y-2 text-sm text-ink-50/70">
-            <li><Link href="/" className="hover:text-gold">Home</Link></li>
-            <li><Link href="/buy" className="hover:text-gold">{t("navProjects")}</Link></li>
-            <li><Link href="/sell" className="hover:text-gold">{t("navSeller")}</Link></li>
-            <li><Link href="/about" className="hover:text-gold">{t("navAbout")}</Link></li>
-            <li><Link href="/contact" className="hover:text-gold">{t("navContact")}</Link></li>
+          <h2 className={heading}>{t("footPages")}</h2>
+          <ul className={list}>
+            {pages.map((p) => (
+              <li key={p.href}>
+                <Link href={p.href}>{p.label}</Link>
+              </li>
+            ))}
           </ul>
-          <h3 className="mt-8 text-xs uppercase tracking-widest text-gold/80 mb-4">Projects</h3>
-          <ul className="space-y-2 text-sm text-ink-50/70">
+        </div>
+
+        <div>
+          <h2 className={heading}>{t("navProjects")}</h2>
+          <ul className={list}>
             {projects.map((p) => (
               <li key={p.slug}>
-                <Link href={`/projects/${p.slug}`} className="hover:text-gold">
+                <Link href={`/projects/${p.slug}`}>
                   {p.name}, {p.location.split(",").pop()?.trim()}
                 </Link>
               </li>
@@ -39,51 +51,21 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="text-xs uppercase tracking-widest text-gold/80 mb-4">Contact Us</h3>
-          <ul className="space-y-2 text-sm text-ink-50/70">
-            <li>Chennai &middot; Kanchipuram &middot; Chengalpattu &middot; Thiruvallur</li>
+          <h2 className={heading}>{t("footContact")}</h2>
+          <ul className={list}>
             <li>
-              <a href="tel:+919840055269" className="hover:text-gold">+91 98400 55269</a>
+              <a href={`tel:${contact.phoneE164}`}>{contact.phoneDisplay}</a>
             </li>
             <li>
-              <a href="mailto:jawmahaae@gmail.com" className="hover:text-gold">
-                jawmahaae@gmail.com
-              </a>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
             </li>
             <li>
-              <a
-                href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-wa-label="footer"
-                className="hover:text-gold"
-              >
-                Chat on WhatsApp
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="text-xs uppercase tracking-widest text-gold/80 mb-4">Follow</h3>
-          <ul className="space-y-2 text-sm text-ink-50/70">
-            <li>
-              <a
-                href="https://instagram.com/vmk_housing"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-gold"
-              >
+              <a href={contact.instagram} target="_blank" rel="noopener noreferrer">
                 Instagram
               </a>
             </li>
             <li>
-              <a
-                href="https://facebook.com/profile.php?id=61573140956804"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-gold"
-              >
+              <a href={contact.facebook} target="_blank" rel="noopener noreferrer">
                 Facebook
               </a>
             </li>
@@ -91,9 +73,12 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-gold/10 px-5 md:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-50/40">
-        <span>&copy; {new Date().getFullYear()} MVK Housing. All rights reserved.</span>
-        <span>{t("footerCredit")}</span>
+      {/* Room on the right for the WhatsApp button on phones. */}
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="flex flex-col justify-between gap-2 border-t border-cream/10 py-6 pr-20 text-xs text-cream/70 sm:flex-row md:pr-0">
+          <span>&copy; {new Date().getFullYear()} MVK Housing</span>
+          <span>{t("footerCredit")}</span>
+        </div>
       </div>
     </footer>
   );

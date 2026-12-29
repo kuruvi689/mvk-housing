@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { whatsappHref } from "@/lib/whatsapp";
+import { WhatsAppIcon } from "./WhatsAppButton";
+
+/** 10 to 15 digits, with spaces, dashes, brackets or a leading plus allowed. */
+const PHONE_PATTERN = "\\+?(?:[\\s\\(\\)\\-]*[0-9]){10,15}[\\s\\)]*";
 
 export interface IntakeField {
   name: string;
@@ -16,7 +20,7 @@ function buildWhatsAppMessage(type: "buyer" | "seller", v: Record<string, string
   const lines =
     type === "buyer"
       ? [
-          "New buyer enquiry — MVK Housing website",
+          "New buyer enquiry, MVK Housing website",
           `Name: ${v.name}`,
           `Phone: ${v.phone}`,
           `Looking for: ${v.needType || "-"}`,
@@ -25,7 +29,7 @@ function buildWhatsAppMessage(type: "buyer" | "seller", v: Record<string, string
           `Expectations: ${v.expectations || "-"}`,
         ]
       : [
-          "New seller enquiry — MVK Housing website",
+          "New seller enquiry, MVK Housing website",
           `Name: ${v.name}`,
           `Phone: ${v.phone}`,
           `Property type: ${v.propertyType || "-"}`,
@@ -86,71 +90,74 @@ export default function IntakeFlow({
     window.location.href = whatsappHref(buildWhatsAppMessage(type, values));
   }
 
+  const control =
+    "w-full rounded-[10px] border border-ink/25 bg-cream-card px-4 py-3 text-base focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-antique";
+
+  const renderField = (field: IntakeField) => {
+    const shared = {
+      id: field.name,
+      required: field.required,
+      value: values[field.name] ?? "",
+      onChange: (e: { target: { value: string } }) => setField(field.name, e.target.value),
+      className: control,
+    };
+    return (
+      <div key={field.name}>
+        <label htmlFor={field.name} className="mb-2 block font-medium">
+          {field.label}
+        </label>
+        {field.type === "select" ? (
+          <select {...shared}>
+            <option value="" disabled>
+              Select
+            </option>
+            {field.options?.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        ) : field.type === "textarea" ? (
+          <textarea {...shared} placeholder={field.placeholder} rows={3} />
+        ) : (
+          <input
+            {...shared}
+            type={field.type}
+            placeholder={field.placeholder}
+            {...(field.type === "tel" && {
+              autoComplete: "tel",
+              pattern: PHONE_PATTERN,
+              title: "Enter a phone number with at least 10 digits",
+            })}
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="mx-auto max-w-xl">
-      <div className="text-center">
-        <h2 className="font-display text-3xl md:text-4xl font-semibold">{title}</h2>
-        <p className="mt-4 text-ink/60">{blurb}</p>
+    <div className="grid gap-10 lg:grid-cols-5 lg:gap-16">
+      <div className="lg:col-span-2">
+        <h2 className="font-display text-3xl font-medium leading-tight md:text-4xl">{title}</h2>
+        <p className="mt-4 max-w-md text-lg text-ink/75">{blurb}</p>
+        <p className="mt-4 max-w-md text-ink/75">Mahendran replies himself, the same day.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-10 space-y-4">
-        {fields.map((field) => (
-          <div key={field.name}>
-            <label htmlFor={field.name} className="block text-sm text-ink/60 mb-1.5">
-              {field.label}
-              {field.required && <span className="text-gold-dark"> *</span>}
-            </label>
-            {field.type === "select" ? (
-              <select
-                id={field.name}
-                required={field.required}
-                value={values[field.name] ?? ""}
-                onChange={(e) => setField(field.name, e.target.value)}
-                className="w-full rounded-lg border border-ink/15 bg-cream-card px-4 py-2.5 text-sm focus:border-gold focus:outline-none"
-              >
-                <option value="" disabled>
-                  Select
-                </option>
-                {field.options?.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-            ) : field.type === "textarea" ? (
-              <textarea
-                id={field.name}
-                required={field.required}
-                placeholder={field.placeholder}
-                value={values[field.name] ?? ""}
-                onChange={(e) => setField(field.name, e.target.value)}
-                rows={3}
-                className="w-full rounded-lg border border-ink/15 bg-cream-card px-4 py-2.5 text-sm focus:border-gold focus:outline-none"
-              />
-            ) : (
-              <input
-                id={field.name}
-                type={field.type}
-                required={field.required}
-                placeholder={field.placeholder}
-                value={values[field.name] ?? ""}
-                onChange={(e) => setField(field.name, e.target.value)}
-                className="w-full rounded-lg border border-ink/15 bg-cream-card px-4 py-2.5 text-sm focus:border-gold focus:outline-none"
-              />
-            )}
-          </div>
-        ))}
+      <form onSubmit={handleSubmit} className="space-y-5 lg:col-span-3">
+        {fields.filter((f) => f.required).map(renderField)}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          data-testid="intake-submit"
-          className="mt-2 w-full rounded-full bg-gold px-8 py-3.5 font-medium text-ink hover:bg-gold-light transition-colors disabled:opacity-60"
-        >
+        {/* Optional questions stay folded, so the form looks as short as it is. */}
+        <details className="border-y border-ink/15 py-4">
+          <summary className="cursor-pointer font-medium">Add more details (optional)</summary>
+          <div className="mt-5 space-y-5 pb-2">{fields.filter((f) => !f.required).map(renderField)}</div>
+        </details>
+
+        <button type="submit" disabled={submitting} data-testid="intake-submit" className="btn btn-primary btn-large w-full">
+          <WhatsAppIcon className="h-5 w-5" />
           {submitting ? "Opening WhatsApp…" : ctaLabel}
         </button>
-        <p className="text-center text-xs text-ink/40">
-          Submitting takes you straight to WhatsApp to confirm with Mahendran.
+        <p className="text-sm text-ink/75">
+          Your details go to MVK Housing on WhatsApp and are also saved in its enquiry list.
         </p>
       </form>
     </div>

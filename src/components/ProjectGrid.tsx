@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { projects, type Project } from "@/data/projects";
+import { delivered, openProject, type Project } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
-import { whatsappHref } from "@/lib/whatsapp";
+import WhatsAppButton from "./WhatsAppButton";
 import { budgetRangeLabel } from "@/data/config";
 
 const bhkFilters = ["All", "2BHK", "3BHK", "4BHK"] as const;
@@ -21,7 +21,8 @@ export default function ProjectGrid() {
   };
 
   const filtered = useMemo(() => {
-    return projects.filter((p) => {
+    // The home that is still open comes first.
+    return [openProject, ...delivered].filter((p) => {
       const bhkMatch = bhk === "All" || p.bhk === bhk;
       const budgetMatch =
         budget === "All Budgets" ||
@@ -34,61 +35,45 @@ export default function ProjectGrid() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        {bhkFilters.map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => setBhk(f)}
-            className={`rounded-full px-4 py-2 text-sm transition-colors ${
-              bhk === f
-                ? "bg-gold text-ink"
-                : "border border-ink/15 text-ink/60 hover:border-gold/50"
-            }`}
-          >
-            {f}
-          </button>
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        {[
+          { label: "Rooms", options: bhkFilters, value: bhk, set: setBhk },
+          { label: "Budget", options: budgetFilters, value: budget, set: setBudget },
+        ].map((group) => (
+          <div key={group.label} role="group" aria-label={group.label} className="flex flex-wrap rounded-[10px] border border-ink/15 p-1">
+            {group.options.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={group.value === f}
+                onClick={() => (group.set as (v: string) => void)(f)}
+                className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                  group.value === f ? "bg-ink text-cream" : "text-ink/75 hover:text-ink"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
         ))}
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        {budgetFilters.map((f) => (
-          <button
-            key={f}
-            type="button"
-            onClick={() => setBudget(f)}
-            className={`rounded-full px-4 py-2 text-xs transition-colors ${
-              budget === f
-                ? "bg-gold/90 text-ink"
-                : "border border-ink/10 text-ink/40 hover:border-gold/40"
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-        <span className="text-xs text-ink/40">
-          Budgets typically {budgetRangeLabel} {"—"} larger requirements welcome too.
-        </span>
-      </div>
+      <p className="mt-4 text-sm text-ink/75">Budgets are usually {budgetRangeLabel}. Bigger requirements are welcome too.</p>
 
       {filtered.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-ink/10 bg-cream-card p-10 text-center">
-          <p className="text-ink/60">
-            No {bhk !== "All" ? bhk : ""} listings right now in this range &mdash; ask us on
-            WhatsApp and we&rsquo;ll help you find one.
+        <div className="mt-8 rounded-2xl border border-ink/10 bg-cream-card p-8">
+          <p className="max-w-xl text-lg">
+            No {bhk !== "All" ? `${bhk} ` : ""}home in this range right now. Ask us on WhatsApp and we&rsquo;ll help you find
+            one.
           </p>
-          <a
-            href={whatsappHref("Hi MVK Housing, I couldn't find a matching listing on your site — can you help?")}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-wa-label="no-matching-listing"
-            className="mt-4 inline-block rounded-full bg-gold px-6 py-2.5 text-sm font-medium text-ink"
-          >
-            Ask on WhatsApp
-          </a>
+          <WhatsAppButton
+            label="Ask on WhatsApp"
+            track="no-matching-listing"
+            message="Hi MVK Housing, I couldn't find a matching home on your site. Can you help?"
+            className="mt-6"
+          />
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
             <ProjectCard key={p.slug} project={p} />
           ))}

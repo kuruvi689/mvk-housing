@@ -1,30 +1,25 @@
-import { brandCopy } from "@/data/config";
+"use client";
 
-const icons = ["\u{1F3E1}", "\u{1F3D7}️", "\u{1F3E2}", "\u{1F4CB}"];
+import { brandCopy } from "@/data/config";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function FocusAreas() {
-  return (
-    <section className="bg-ink py-20 md:py-28 text-cream">
-      <div className="mx-auto max-w-5xl px-5 md:px-8 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold">What We Do</p>
-        <h2 className="mt-3 font-display text-3xl md:text-4xl font-semibold">
-          Built Around Four Services
-        </h2>
-        <p className="mt-3 text-cream/60">{brandCopy.vision}</p>
-      </div>
+  const { t, lang } = useLanguage();
 
-      <div className="mx-auto mt-12 grid max-w-5xl gap-5 px-5 sm:grid-cols-2 md:px-8">
-        {brandCopy.focus.map((f, i) => (
-          <div
-            key={f}
-            className="rounded-2xl border border-cream/10 bg-cream/5 p-6 hover:border-gold/40 transition-colors"
-          >
-            <span className="text-2xl" aria-hidden>
-              {icons[i]}
-            </span>
-            <p className="mt-3 font-display text-lg font-semibold">{f}</p>
-          </div>
-        ))}
+  return (
+    <section className="bg-cream pb-20 md:pb-28">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="grid gap-10 border-t border-ink/10 pt-20 md:pt-28 lg:grid-cols-5">
+        <h2 className="font-display text-3xl font-medium leading-tight md:text-4xl lg:col-span-2">{t("servicesTitle")}</h2>
+        <dl className="lg:col-span-3">
+          {brandCopy.focus.map((name, i) => (
+            <div key={name} className="border-b border-ink/10 py-5 first:pt-0 last:border-0">
+              <dt className="font-display text-xl font-medium">{lang === "en" ? name : t(`service${i + 1}`)}</dt>
+              <dd className="mt-1 text-ink/75">{t(`service${i + 1}Text`)}</dd>
+            </div>
+          ))}
+        </dl>
+        </div>
       </div>
     </section>
   );

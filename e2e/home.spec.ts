@@ -4,18 +4,18 @@ test.describe("Home page", () => {
   test("hero renders without a background video and links to /buy", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("video")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: /Building Spaces/i })).toBeVisible();
-    await page.getByRole("link", { name: "Explore Projects" }).click();
+    await expect(page.getByRole("heading", { name: /straight from the builder/i })).toBeVisible();
+    await page.getByRole("link", { name: "See our homes" }).first().click();
     await expect(page).toHaveURL(/\/buy$/);
   });
 
   test("dual portals cards link to buy and sell", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Browse Projects" }).click();
+    await page.locator("#walkthrough + section").getByRole("link", { name: "See our homes" }).click();
     await expect(page).toHaveURL(/\/buy$/);
 
     await page.goBack();
-    await page.getByRole("link", { name: "List Your Property" }).click();
+    await page.getByRole("link", { name: "Share property details" }).click();
     await expect(page).toHaveURL(/\/sell$/);
   });
 
@@ -71,9 +71,16 @@ test.describe("Home page", () => {
 
   test("CTA banner WhatsApp button has a valid wa.me link", async ({ page }) => {
     await page.goto("/");
-    const cta = page.getByRole("link", { name: "Enquire on WhatsApp" });
+    const cta = page.locator('a[data-wa-label="bottom-banner"]');
     await cta.scrollIntoViewIfNeeded();
     await expect(cta).toHaveAttribute("href", /^https:\/\/wa\.me\/919840055269\?text=/);
     await expect(cta).toHaveAttribute("target", "_blank");
+  });
+
+  test("gold buttons are only the WhatsApp action", async ({ page }) => {
+    await page.goto("/");
+    const others = await page.locator(".btn-primary").evaluateAll((els) => els.filter((e) => !(e as HTMLAnchorElement).href?.startsWith("https://wa.me/")).length);
+    expect(others).toBe(0);
+    await expect(page.locator(".btn-primary:visible")).toHaveCount(3);
   });
 });

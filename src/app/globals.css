@@ -11,6 +11,67 @@ body {
   color: #1c1815;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Tamil letters are taller and carry marks above and below the line. */
+html[lang="ta"] .font-display {
+  line-height: 1.35;
+}
+
+::selection {
+  background-color: #c9a15e;
+  color: #0a0906;
+}
+
+:focus-visible {
+  outline: 2px solid #c9a15e;
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* One button shape. Gold is only for the WhatsApp action, everything else stays quiet. */
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-center text-base font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.98];
+  }
+  .btn-primary {
+    @apply bg-gold-antique text-obsidian hover:bg-gold-light disabled:opacity-60;
+  }
+  .btn-large {
+    @apply min-h-14 px-4 sm:px-7 sm:text-lg;
+  }
+  .btn-dark {
+    @apply bg-ink text-cream hover:bg-ink/85;
+  }
+  .btn-light {
+    @apply bg-cream text-ink group-hover:bg-cream-card;
+  }
+  .btn-secondary {
+    @apply border border-ink/25 hover:border-ink/70;
+  }
+  .link {
+    @apply font-medium underline decoration-gold-antique decoration-2 underline-offset-4 hover:decoration-current;
+  }
+  .figures {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+}
+
+/* Touch screens on the home page: a hard flick stops at the next section instead of flying past it. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .reading-scroll {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 4rem;
+  }
+  .reading-scroll main section:not(#walkthrough) {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

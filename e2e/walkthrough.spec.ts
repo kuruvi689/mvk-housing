@@ -50,7 +50,7 @@ test.describe("Home walkthrough", () => {
   test("Skip to Projects leaves the walkthrough", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Skip to Projects" }).click();
-    await expect(page.getByRole("heading", { name: "Our Projects" })).toBeInViewport({ timeout: 10_000 });
+    await expect(page.getByRole("heading", { name: /One villa open now/ })).toBeInViewport({ timeout: 10_000 });
   });
 
   test("reduced motion: one still screen, no frame streaming, buttons swap the picture", async ({ page }) => {
@@ -66,5 +66,37 @@ test.describe("Home walkthrough", () => {
     await expect(caption(page, 2)).toHaveCSS("opacity", "1", { timeout: 10_000 });
     await expect.poll(() => frames.size).toBe(2);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("after the walkthrough the wheel moves the page at a medium pace, and both ends are reachable", async ({ page, isMobile }) => {
+    test.skip(isMobile, "mouse wheel only");
+    await page.goto("/");
+    const heroEnd = await page.locator("#walkthrough").evaluate((el) => el.getBoundingClientRect().bottom + scrollY - innerHeight);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), heroEnd);
+    const y = () => page.evaluate(() => window.scrollY);
+    await page.mouse.move(400, 400);
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.wheel(0, 100);
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(1200);
+    const moved = (await y()) - heroEnd;
+    expect(moved).toBeGreaterThan(240);
+    expect(moved).toBeLessThan(360);
+
+    // Back up into the walkthrough, where normal scrolling takes over.
+    for (let i = 0; i < 14; i++) {
+      await page.mouse.wheel(0, -100);
+      await page.waitForTimeout(120);
+    }
+    await expect.poll(y).toBeLessThan(heroEnd - 50);
+
+    // The very bottom can still be reached.
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight - innerHeight - 200, behavior: "instant" }));
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.wheel(0, 100);
+      await page.waitForTimeout(120);
+    }
+    await expect.poll(() => page.evaluate(() => Math.abs(document.documentElement.scrollHeight - innerHeight - scrollY))).toBeLessThan(2);
   });
 });

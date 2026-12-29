@@ -1,43 +1,32 @@
-import { brandCopy } from "@/data/config";
+"use client";
 
-// Client-confirmed totals (2026-09-29) — actual project/unit count exceeds
-// what's shown on the site since not every project has photos/assets ready
-// to display yet.
-const stats = [
-  { label: "Projects", value: "10+" },
-  { label: "Units Built", value: "30+" },
-  { label: "Districts Served", value: "4" },
-];
+import Image from "next/image";
+import { brandCopy } from "@/data/config";
+import { useLanguage } from "@/i18n/LanguageProvider";
+import Stats from "./Stats";
 
 export default function TrustSection() {
+  const { t, lang } = useLanguage();
+
   return (
     <section className="bg-cream-soft py-20 md:py-28">
-      <div className="mx-auto max-w-3xl px-5 md:px-8 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold-dark">The MVK Standard</p>
-        <h2 className="mt-3 font-display text-3xl md:text-4xl font-semibold">
-          Built On Trust,
-          <br />
-          <span className="italic">Defined By Service.</span>
-        </h2>
-
-        <blockquote className="mt-8 border-l-2 border-gold pl-5 text-left font-display text-xl italic text-ink/90">
-          &ldquo;{brandCopy.quote}&rdquo;
-          <footer className="mt-3 text-sm not-italic font-sans text-ink/50">
-            Mahendran M.A, Founder &mdash; MVK Housing
-          </footer>
-        </blockquote>
-
-        <div className="mt-10 grid grid-cols-3 gap-4">
-          {stats.map((s) => (
-            <div
-              key={s.label}
-              data-testid={`stat-${s.label.toLowerCase().replace(/\s+/g, "-")}`}
-              className="rounded-xl border border-ink/10 bg-cream-card py-5"
-            >
-              <p className="font-display text-3xl text-gold-dark">{s.value}</p>
-              <p className="mt-1 text-xs uppercase tracking-widest text-ink/50">{s.label}</p>
-            </div>
-          ))}
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2 md:gap-16 md:px-8">
+        <div className="relative aspect-square overflow-hidden rounded-2xl">
+          <Image
+            src="/images/founder/mahendran.webp"
+            alt="Mahendran M.A, founder of MVK Housing"
+            fill
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="object-cover object-top"
+          />
+        </div>
+        <div>
+          <h2 className="font-display text-3xl font-medium leading-tight md:text-5xl">{t("founderTitle")}</h2>
+          <blockquote className="mt-6 text-lg text-ink/80 md:text-xl">
+            &ldquo;{lang === "en" ? brandCopy.quote : t("founderQuote")}&rdquo;
+          </blockquote>
+          <p className="mb-10 mt-3 text-sm text-ink/75">{t("founderName")}</p>
+          <Stats />
         </div>
       </div>
     </section>

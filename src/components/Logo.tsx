@@ -31,7 +31,7 @@ export default function Logo({
   );
 
   const wordmark = (
-    <span className="font-display font-semibold tracking-wide whitespace-nowrap">
+    <span className="font-display font-medium whitespace-nowrap">
       MVK <span className="font-normal">Housing</span>
     </span>
   );

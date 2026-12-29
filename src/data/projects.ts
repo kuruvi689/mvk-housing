@@ -10,9 +10,10 @@ export interface Project {
   price: string;
   status: ProjectStatus;
   statusLabel: string;
-  image: string;
+  /** Missing until the client sends a photo of the actual house. */
+  image?: string;
   description: string;
-  /** Short, honest fact shown as a chip on the card — never an approval/compliance claim. */
+  /** Short, honest fact shown on the card, never an approval/compliance claim. */
   highlight: string;
 }
 
@@ -32,11 +33,11 @@ export const projects: Project[] = [
     areaSqft: 3300,
     price: "₹96 Lakhs",
     status: "completed",
-    statusLabel: "Completed Project — Showcase",
+    statusLabel: "Delivered",
     image: "/images/projects/subam-house.webp",
     description:
-      "A 6-unit residential development near Gangai Amman Koil, Moovarasampet — completed and handed over in October 2023.",
-    highlight: "Handed over Oct 2023",
+      "A 6-unit residential development near Gangai Amman Koil, Moovarasampet, completed and handed over in October 2023.",
+    highlight: "handed over Oct 2023",
   },
   {
     slug: "vk-maruthi",
@@ -47,7 +48,7 @@ export const projects: Project[] = [
     areaSqft: 2400,
     price: "₹88 Lakhs",
     status: "completed",
-    statusLabel: "Completed Project — Showcase",
+    statusLabel: "Delivered",
     image: "/images/projects/vk-maruthi.webp",
     description:
       "A 5-unit residential development near the bus stop on Neru High Road, Moovarasampet.",
@@ -62,12 +63,14 @@ export const projects: Project[] = [
     areaSqft: 1400,
     price: "₹1.32 Crore",
     status: "enquire",
-    statusLabel: "Enquire for Availability",
-    image: "/images/projects/kundrathur-villa.jpg",
+    statusLabel: "Open for enquiry",
     description:
-      "A G+2 luxury villa in Priya Nagar, Kundrathur — 4 BHK across 1,400 sq.ft.",
-    highlight: "G+2 luxury villa",
+      "A G+2 villa in Priya Nagar, Kundrathur, with 4 bedrooms across 1,400 sq.ft.",
+    highlight: "G+2",
   },
 ];
+
+export const openProject = projects.find((p) => p.status === "enquire")!;
+export const delivered = projects.filter((p) => p.status === "completed");
 
 export const whatsappNumber = "919840055269";
