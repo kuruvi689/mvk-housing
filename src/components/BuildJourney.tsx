@@ -60,11 +60,19 @@ export default function BuildJourney() {
   return (
     <section ref={ref} aria-label={t("journeyTitle")} className="relative h-[260vh] bg-ink text-cream">
       <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-hidden">
-        <div className="mx-auto grid h-full max-w-6xl items-center gap-8 px-5 md:grid-cols-2 md:px-8">
+        <div className="mx-auto grid h-full max-w-6xl content-center items-center gap-4 px-5 md:grid-cols-2 md:gap-8 md:px-8">
           <div className="order-2 md:order-1">
             <p className="text-xs uppercase tracking-[0.3em] text-gold">{t("journeyEyebrow")}</p>
-            <h2 className="mt-3 font-display text-3xl md:text-5xl font-semibold">{t("journeyTitle")}</h2>
-            <ol className="mt-8 space-y-4">
+            <h2 className="mt-2 font-display text-2xl md:mt-3 md:text-5xl font-semibold">{t("journeyTitle")}</h2>
+
+            {/* phone: only the current stage, so the panel fits one screen */}
+            <div className="mt-4 border-l-2 border-gold pl-4 md:hidden" aria-live="polite">
+              <p className="text-xs text-gold/80">0{active + 1} / 04</p>
+              <p className="font-display text-lg">{steps[active].label}</p>
+              <p className="mt-1 text-sm text-cream/60">{steps[active].text}</p>
+            </div>
+
+            <ol className="mt-8 hidden space-y-4 md:block">
               {steps.map((s, i) => (
                 <li
                   key={s.label}
@@ -84,13 +92,13 @@ export default function BuildJourney() {
                 </li>
               ))}
             </ol>
-            <div className="mt-8 h-px w-full bg-cream/10">
+            <div className="mt-5 h-px w-full bg-cream/10 md:mt-8">
               <div className="h-px bg-gold" style={{ width: `${Math.round(p * 100)}%` }} />
             </div>
           </div>
 
           <div className="order-1 md:order-2">
-            <svg viewBox="0 0 520 380" className="w-full max-h-[45vh] md:max-h-[70vh]" role="img" aria-label={steps[active].label}>
+            <svg viewBox="0 0 520 380" className="mx-auto w-full max-h-[38vh] md:max-h-[70vh]" role="img" aria-label={steps[active].label}>
               <defs>
                 <linearGradient id="bj-gold" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#d9b876" />

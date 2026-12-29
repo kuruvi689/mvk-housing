@@ -8,13 +8,6 @@ import { whatsappHref } from "@/lib/whatsapp";
 export default function Hero() {
   const { t } = useLanguage();
 
-  const stages = [
-    { n: "01", label: t("stagePlot") },
-    { n: "02", label: t("stageBlueprint") },
-    { n: "03", label: t("stageStructure") },
-    { n: "04", label: t("stageFinished") },
-  ];
-
   return (
     <section className="relative overflow-hidden bg-ink text-cream">
       <Image
@@ -58,14 +51,6 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="mt-14 grid grid-cols-4 gap-4 border-t border-cream/10 pt-6">
-          {stages.map((s) => (
-            <div key={s.n}>
-              <span className="text-xs text-gold/70">{s.n}</span>
-              <p className="mt-1 text-sm text-cream/80">{s.label}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );

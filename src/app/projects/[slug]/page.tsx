@@ -19,7 +19,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const title = `${project.name}, ${project.location.split(",").pop()?.trim()} | ${project.bhk}`;
   const description = `${project.name} by MVK Housing: ${project.bhk}, ${project.areaSqft.toLocaleString(
     "en-IN"
-  )} sq.ft at ${project.location}, ${project.price}. ${project.description}`;
+  )} sq.ft at ${project.location}, ${project.price}. Enquire on WhatsApp for a same-day reply.`;
   return {
     title,
     description,
@@ -30,6 +30,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
       url: `/projects/${project.slug}`,
       images: [{ url: project.image, alt: project.name }],
     },
+    twitter: { title: `${project.name} | MVK Housing`, description },
   };
 }
 

@@ -35,7 +35,7 @@ export default function Fork() {
           </p>
           <ul className="mt-5 space-y-2 border-t border-ink/10 pt-5">
             <CheckItem>Construction, resale &amp; land listings</CheckItem>
-            <CheckItem>Direct WhatsApp enquiry &mdash; no forms to browse</CheckItem>
+            <CheckItem>Enquire on WhatsApp in one tap</CheckItem>
           </ul>
           <Link
             href="/buy"
