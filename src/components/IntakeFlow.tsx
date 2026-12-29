@@ -117,7 +117,7 @@ export default function IntakeFlow({
     const error = errors[field.name];
     const shared = {
       id: field.name,
-      name: field.name,
+      // No name attribute: a submit before the script loads would put the details in the page address.
       "aria-required": field.required,
       "aria-invalid": Boolean(error),
       "aria-describedby": error ? `${field.name}-error` : undefined,

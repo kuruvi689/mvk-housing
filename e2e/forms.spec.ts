@@ -56,3 +56,14 @@ test("phone field refuses letters and short numbers, accepts common formats", as
     await expect(phone, value).toHaveAttribute("aria-invalid", String(!ok));
   }
 });
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("a submit never puts personal details in the page address", async ({ page }) => {
+    await page.goto("/sell");
+    await page.getByLabel("Your name").fill("Test Seller");
+    await page.getByLabel("Phone number").fill("9876543210");
+    await page.getByTestId("intake-submit").click();
+    expect(page.url()).not.toMatch(/Test|9876543210/);
+  });
+});
