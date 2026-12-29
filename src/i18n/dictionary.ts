@@ -1,7 +1,6 @@
 export type Lang = "en" | "ta";
 
-// NOTE: Tamil strings below are a first-pass placeholder translation, not
-// yet reviewed by a native speaker or the client. Confirm before launch.
+// NOTE: Tamil strings should be reviewed by the client (a native speaker).
 
 /**
  * Interface-chrome strings only (nav, shared CTAs). Full bilingual project
@@ -51,18 +50,18 @@ export const dictionary: Record<Lang, Record<string, string>> = {
     getInTouch: "WhatsApp தொடர்பு",
     heroEyebrow: "கட்டுமானம் & மறுவிற்பனை · சென்னை பகுதி",
     heroTitleLine1: "வாழ்விடங்களை",
-    heroTitleLine2: "கட்டிஎழுப்பது.",
+    heroTitleLine2: "கட்டியெழுப்புகிறோம்.",
     heroDesc:
-      "சென்னை, காஞ்சிபுரம், செங்கல்பட்டு, திருவள்ளூர் பகுதிகளில் கட்டுமானம், புனர்புனரமைப்பு, மற்றும் நில ரீதியான ஆலோசனை.",
-    heroCtaPrimary: "திட்டங்களைப் பார்யுங்கள் →",
+      "சென்னை, காஞ்சிபுரம், செங்கல்பட்டு, திருவள்ளூர் பகுதிகளில் கட்டுமானம், புதுப்பித்தல், மற்றும் நில ஆலோசனை.",
+    heroCtaPrimary: "திட்டங்களைப் பாருங்கள் →",
     heroCtaSecondary: "WhatsApp தொடர்பு",
     stagePlot: "நிலம்",
     stageBlueprint: "திட்டம்",
     stageStructure: "கட்டமைப்பு",
     stageFinished: "முடிந்தது",
     portalsEyebrow: "எங்களுடன் வேலை செய்வதற்கான இரண்டு வழிகள்",
-    portalsTitle: "இரண்டு வலைப்புகள்",
-    portalsSubtitle: "வாங்குவதற்கும் விற்பதற்கும் தனிய்யான பாதைகள்.",
+    portalsTitle: "இரண்டு வழிகள்",
+    portalsSubtitle: "வாங்குவதற்கும் விற்பதற்கும் தனித்தனி பாதைகள்.",
     forkTagBuyer: "வாங்குபவர்களுக்கு",
     forkTagSeller: "விற்பவர்களுக்கு",
     forkHeadlineBuyer: "உங்கள் வீட்டைக் கண்டறியுங்கள்",

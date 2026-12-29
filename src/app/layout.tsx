@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const display = Playfair_Display({
   subsets: ["latin"],
@@ -22,9 +23,43 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "MVK Housing | Building Spaces Made for Living",
-  description:
-    "MVK Housing builds and resells homes across Chennai, Kanchipuram, Chengalpattu and Thiruvallur — construction, renovation, and property consultation.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "MVK Housing | Building Spaces Made for Living",
+    template: "%s | MVK Housing",
+  },
+  description: siteDescription,
+  keywords: [
+    "MVK Housing",
+    "Chennai builders",
+    "houses for sale Chennai",
+    "independent house Chennai",
+    "villa Kundrathur",
+    "Moovarasampet",
+    "construction company Chennai",
+    "sell property Chennai",
+  ],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/",
+    siteName,
+    title: "MVK Housing | Building Spaces Made for Living",
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MVK Housing | Building Spaces Made for Living",
+    description: siteDescription,
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1c1815",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

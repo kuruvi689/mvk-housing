@@ -3,7 +3,11 @@ import Image from "next/image";
 import { brandCopy } from "@/data/config";
 
 export const metadata: Metadata = {
-  title: "About Us | MVK Housing",
+  title: "About Us",
+  description:
+    "Meet Mahendran M.A, founder of MVK Housing, a Chennai builder delivering homes across Chennai, Kanchipuram, Chengalpattu and Thiruvallur.",
+  alternates: { canonical: "/about" },
+  openGraph: { title: "About Us | MVK Housing", url: "/about" },
 };
 
 // Client-confirmed totals (2026-09-29) — actual project/unit count exceeds
@@ -13,7 +17,6 @@ const stats = [
   { label: "Projects", value: "10+" },
   { label: "Units Built", value: "30+" },
   { label: "Districts Served", value: "4" },
-  { label: "Founded", value: "—" }, // pending handoff.md §7 Blocker #2
 ];
 
 export default function AboutPage() {
@@ -49,7 +52,7 @@ export default function AboutPage() {
         <p className="mt-2 font-display text-lg text-gold-dark">{brandCopy.tagline}</p>
       </div>
 
-      <div className="mt-16 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+      <div className="mt-16 grid grid-cols-3 gap-4 sm:gap-6 text-center">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-ink/10 bg-cream-card py-5">
             <p className="font-display text-3xl text-gold-dark">{s.value}</p>

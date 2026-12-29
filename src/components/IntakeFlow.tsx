@@ -52,7 +52,6 @@ export default function IntakeFlow({
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   function setField(name: string, value: string) {
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -60,24 +59,28 @@ export default function IntakeFlow({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
-    setError(null);
 
+    // The WhatsApp message is the lead. The backup log is best-effort only:
+    // a slow or failed log must never stop the visitor from reaching WhatsApp.
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 4000);
     try {
-      const res = await fetch("/api/enquiry", {
+      await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type, ...values }),
+        signal: controller.signal,
+        keepalive: true,
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Something went wrong. Please try WhatsApp directly.");
-      }
-      window.location.href = whatsappHref(buildWhatsAppMessage(type, values));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-      setSubmitting(false);
+    } catch {
+      // ignore: the WhatsApp redirect below still carries every detail
+    } finally {
+      window.clearTimeout(timer);
     }
+
+    window.location.href = whatsappHref(buildWhatsAppMessage(type, values));
   }
 
   return (
@@ -135,22 +138,13 @@ export default function IntakeFlow({
           </div>
         ))}
 
-        {error && (
-          <p
-            data-testid="intake-error"
-            className="rounded-md border border-red-300 bg-red-50 px-4 py-2.5 text-sm text-red-700"
-          >
-            {error}
-          </p>
-        )}
-
         <button
           type="submit"
           disabled={submitting}
           data-testid="intake-submit"
           className="mt-2 w-full rounded-full bg-gold px-8 py-3.5 font-medium text-ink hover:bg-gold-light transition-colors disabled:opacity-60"
         >
-          {submitting ? "Sending…" : ctaLabel}
+          {submitting ? "Opening WhatsApp…" : ctaLabel}
         </button>
         <p className="text-center text-xs text-ink/40">
           Submitting takes you straight to WhatsApp to confirm with Mahendran.

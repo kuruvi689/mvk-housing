@@ -25,6 +25,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = lang === "ta" ? "ta" : "en";
+  }, [lang]);
+
   const setLang = (next: Lang) => {
     setLangState(next);
     try {

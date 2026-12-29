@@ -3,7 +3,11 @@ import ProjectGrid from "@/components/ProjectGrid";
 import IntakeFlow from "@/components/IntakeFlow";
 
 export const metadata: Metadata = {
-  title: "Projects | MVK Housing",
+  title: "Projects",
+  description:
+    "Browse MVK Housing projects in Moovarasampet and Kundrathur: 2BHK, 3BHK and 4BHK homes, filtered by budget, with direct WhatsApp enquiry.",
+  alternates: { canonical: "/buy" },
+  openGraph: { title: "Projects | MVK Housing", url: "/buy" },
 };
 
 export default function BuyPage() {

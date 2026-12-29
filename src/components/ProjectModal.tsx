@@ -91,10 +91,6 @@ export default function ProjectModal({
 
           <p className="mt-5 text-sm text-ink/60 leading-relaxed">{project.description}</p>
 
-          <p className="mt-5 rounded-md border border-gold/25 bg-gold/10 px-4 py-3 text-xs text-ink/60">
-            Approvals &amp; documents pending confirmation.
-          </p>
-
           <a
             href={whatsappHref(waMessage)}
             target="_blank"

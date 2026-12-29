@@ -17,6 +17,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 });
   }
 
+  // Optional backup log to a Google Sheet. Without the key the site still works:
+  // every enquiry reaches the client on WhatsApp from the browser.
+  if (!process.env.MVK_COMPOSIO_API_KEY) {
+    return NextResponse.json({ ok: true, logged: false });
+  }
+
   try {
     if (body.type === "buyer") {
       await appendBuyerEnquiry({
@@ -42,7 +48,8 @@ export async function POST(request: Request) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    console.error("[enquiry] backup log failed:", message);
+    return NextResponse.json({ ok: false, error: "Backup log failed" }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true });
