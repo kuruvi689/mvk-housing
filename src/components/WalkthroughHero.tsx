@@ -1,30 +1,36 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { whatsappHref } from "@/lib/whatsapp";
 
-const FRAME_COUNT = 280;
+const FRAME_COUNT = 599;
 const PRELOAD = 20;
-const CONCURRENCY = 6;
-/** Frames each side of the current one kept decoded. All 280 decoded at once would need about 1 GB. */
-const WINDOW = 10;
-const LERP = 0.08;
+/** Frames spread over the whole walk that load first, so scrolling ahead always has a close one. */
+const COARSE_STEP = 12;
+const CONCURRENCY = 12;
+/** Frames each side of the current one kept decoded. All 599 decoded at once would need about 2 GB. */
+const WINDOW = 12;
+/** The camera is a damped spring: it eases in and out, and has a top speed (walks per second). Room buttons may fly faster. */
+const STIFFNESS = { wheel: 6, touch: 9 };
+const TOP_SPEED = { scroll: 0.18, button: 0.5 };
 const FADE = 0.03;
 
-/** Scroll range of each room (0..1), and where its navigation button lands. */
+/** Scroll range of each room (0..1), and where its navigation button lands. Follows the film, at one camera speed. */
 const BEATS = [
   { from: 0, to: 0.18, jump: 0, nav: "walkNavExterior", title: "" },
-  { from: 0.18, to: 0.38, jump: 0.27, nav: "walkNavLiving", title: "walkLiving" },
-  { from: 0.38, to: 0.58, jump: 0.44, nav: "walkNavKitchen", title: "walkKitchen" },
-  { from: 0.58, to: 0.78, jump: 0.745, nav: "walkNavSuite", title: "walkSuite" },
-  { from: 0.78, to: 1, jump: 0.92, nav: "walkNavWhole", title: "walkWhole" },
+  { from: 0.18, to: 0.455, jump: 0.33, nav: "walkNavLiving", title: "walkLiving" },
+  { from: 0.455, to: 0.57, jump: 0.49, nav: "walkNavKitchen", title: "walkKitchen" },
+  { from: 0.57, to: 0.845, jump: 0.81, nav: "walkNavSuite", title: "walkSuite" },
+  { from: 0.845, to: 1, jump: 0.95, nav: "walkNavWhole", title: "walkWhole" },
 ];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const frameSrc = (i: number) => `/frames/walkthrough/frame_${String(i + 1).padStart(4, "0")}.webp`;
+const smooth = (v: number) => clamp(v) * clamp(v) * (3 - 2 * clamp(v));
+/** Upright screens get frames already cropped to 3:4, about half the download. */
+const TALL = "(max-aspect-ratio: 3/4)";
+const frameSrc = (i: number, set: string) => `/frames/house/${set}/frame_${String(i + 1).padStart(4, "0")}.webp`;
 
 export default function WalkthroughHero() {
   const { t, lang } = useLanguage();
@@ -42,12 +48,18 @@ export default function WalkthroughHero() {
     if (!wrapper || !canvas || !ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // shortcut: the frame set is picked once, a tablet turned on its side keeps the upright one until reload
+    const set = window.matchMedia(TALL).matches ? "tall" : "wide";
+    const stiffness = window.matchMedia("(pointer: coarse)").matches ? STIFFNESS.touch : STIFFNESS.wheel;
     const blobs: Blob[] = [];
     const bitmaps = new Map<number, ImageBitmap>();
     const decoding = new Set<number>();
     const requested = new Set<number>();
     let target = 0;
     let shown = 0;
+    let speed = 0;
+    let topSpeed = TOP_SPEED.scroll;
+    let last = 0;
     let drawn = -1;
     let raf = 0;
     let stopped = false;
@@ -77,7 +89,8 @@ export default function WalkthroughHero() {
 
     /** Decodes frames around the current one off the main thread, and frees the ones left behind. */
     const decodeNearby = () => {
-      const centre = nearest(frameAt(shown), (f) => f in blobs);
+      // Aim a little ahead of a moving camera.
+      const centre = nearest(frameAt(clamp(shown + speed * 0.1)), (f) => f in blobs);
       if (centre < 0) return;
       const wanted = (f: number) => Math.abs(f - centre) <= WINDOW;
       bitmaps.forEach((bitmap, f) => {
@@ -107,7 +120,7 @@ export default function WalkthroughHero() {
     const load = async (i: number) => {
       requested.add(i);
       try {
-        const response = await fetch(frameSrc(i));
+        const response = await fetch(frameSrc(i, set));
         if (!response.ok || stopped) return;
         blobs[i] = await response.blob();
         decodeNearby();
@@ -118,7 +131,8 @@ export default function WalkthroughHero() {
 
     const stream = async () => {
       while (!stopped) {
-        const next = nearest(frameAt(target), (f) => !requested.has(f));
+        const coarse = nearest(frameAt(target), (f) => f % COARSE_STEP === 0 && !requested.has(f));
+        const next = coarse < 0 ? nearest(frameAt(target), (f) => !requested.has(f)) : coarse;
         if (next < 0) return;
         await load(next);
       }
@@ -130,8 +144,8 @@ export default function WalkthroughHero() {
       BEATS.forEach(({ from, to }, i) => {
         const el = captionRefs.current[i];
         if (!el) return;
-        const fadeIn = from === 0 ? 1 : clamp((shown - from) / FADE);
-        const fadeOut = to === 1 ? 1 : clamp((to - shown) / FADE);
+        const fadeIn = from === 0 ? 1 : smooth((shown - from) / FADE);
+        const fadeOut = to === 1 ? 1 : smooth((to - shown) / FADE);
         const opacity = Math.min(fadeIn, fadeOut);
         el.style.opacity = String(opacity);
         el.style.visibility = opacity > 0 ? "visible" : "hidden";
@@ -147,17 +161,29 @@ export default function WalkthroughHero() {
       draw(true);
     };
 
-    const tick = () => {
-      shown += (target - shown) * LERP;
-      if (Math.abs(target - shown) < 0.0005) shown = target;
+    const tick = (now: number) => {
+      // Real time, not frames, so it feels the same on 60 and 120 Hz screens.
+      const dt = Math.min((now - last) / 1000, 1 / 30);
+      last = now;
+      speed += (stiffness * stiffness * (target - shown) - 2 * stiffness * speed) * dt;
+      speed = Math.max(-topSpeed, Math.min(topSpeed, speed));
+      shown = clamp(shown + speed * dt);
+      const settled = Math.abs(target - shown) < 0.0002 && Math.abs(speed) < 0.002;
+      if (settled) {
+        shown = target;
+        speed = 0;
+        topSpeed = TOP_SPEED.scroll;
+      }
       render();
-      raf = shown === target ? 0 : requestAnimationFrame(tick);
+      raf = settled ? 0 : requestAnimationFrame(tick);
     };
 
     const scrollable = () => wrapper.offsetHeight - window.innerHeight;
     const onScroll = () => {
       target = clamp(-wrapper.getBoundingClientRect().top / scrollable());
-      if (!raf) raf = requestAnimationFrame(tick);
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
     };
     const onResize = () => {
       resize();
@@ -176,8 +202,10 @@ export default function WalkthroughHero() {
       };
       load(0);
     } else {
-      goRef.current = (p) =>
+      goRef.current = (p) => {
+        topSpeed = TOP_SPEED.button;
         window.scrollTo({ top: window.scrollY + wrapper.getBoundingClientRect().top + p * scrollable() });
+      };
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
       Promise.all(Array.from({ length: PRELOAD }, (_, i) => load(i))).then(() => {
@@ -206,10 +234,13 @@ export default function WalkthroughHero() {
     <section
       ref={wrapperRef}
       aria-label={t("walkLabel")}
-      className="relative -mt-16 h-[100dvh] bg-obsidian motion-safe:h-[600vh] motion-safe:md:h-[650vh]"
+      className="relative -mt-16 h-[100dvh] bg-obsidian motion-safe:h-[1100vh] motion-safe:md:h-[1400vh]"
     >
       <div className="sticky top-0 h-[100dvh] w-full overflow-hidden bg-obsidian text-cream">
-        <Image src={frameSrc(0)} alt="" fill priority unoptimized className="object-cover" />
+        <picture>
+          <source media={TALL} srcSet={frameSrc(0, "tall")} />
+          <img src={frameSrc(0, "wide")} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+        </picture>
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <div
           aria-hidden="true"

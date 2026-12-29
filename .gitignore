@@ -8,5 +8,8 @@ next-env.d.ts
 
 .vercel
 
-# Source video for public/frames/walkthrough
+# Source video for public/frames/house
 /walkthrough.mp4
+
+test-results
+playwright-report

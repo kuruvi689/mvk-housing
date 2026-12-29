@@ -22,13 +22,13 @@ test.describe("Home walkthrough", () => {
     for (const i of [1, 2, 3, 4, 0]) {
       const button = page.getByRole("button", { name: rooms[i], exact: true });
       await button.click();
-      await expect(button).toHaveAttribute("aria-current", "true");
-      await expect(caption(page, i)).toHaveCSS("opacity", "1");
+      await expect(button).toHaveAttribute("aria-current", "true", { timeout: 10_000 });
+      await expect(caption(page, i)).toHaveCSS("opacity", "1", { timeout: 10_000 });
       for (const other of [0, 1, 2, 3, 4].filter((n) => n !== i)) {
         await expect(caption(page, other)).toBeHidden();
       }
       // The picture must settle on the room's own frame, not a leftover one.
-      const wanted = Math.round([0, 0.27, 0.44, 0.745, 0.92][i] * 279);
+      const wanted = Math.round([0, 0.33, 0.49, 0.81, 0.95][i] * 598);
       await expect
         .poll(async () => Math.abs(Number(await page.locator("canvas").getAttribute("data-frame")) - wanted), { timeout: 10_000 })
         .toBeLessThanOrEqual(1);
@@ -40,10 +40,10 @@ test.describe("Home walkthrough", () => {
   });
 
   test("keeps the nearest loaded frame when later frames never arrive", async ({ page }) => {
-    await page.route(/frame_0(0[2-9]|[12])\d+\.webp/, (route) => route.abort());
+    await page.route(/frame_0(0[2-9]|[1-5])\d+\.webp/, (route) => route.abort());
     await page.goto("/");
     await page.getByRole("button", { name: "Whole House" }).click();
-    await expect(caption(page, 4)).toHaveCSS("opacity", "1");
+    await expect(caption(page, 4)).toHaveCSS("opacity", "1", { timeout: 10_000 });
     expect((await canvasState(page)).max).toBeGreaterThan(40);
   });
 
@@ -63,7 +63,7 @@ test.describe("Home walkthrough", () => {
     const height = await page.locator("section").first().evaluate((el) => el.clientHeight);
     expect(height).toBe(page.viewportSize()!.height);
     await page.getByRole("button", { name: "Kitchen" }).click();
-    await expect(caption(page, 2)).toHaveCSS("opacity", "1");
+    await expect(caption(page, 2)).toHaveCSS("opacity", "1", { timeout: 10_000 });
     await expect.poll(() => frames.size).toBe(2);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
