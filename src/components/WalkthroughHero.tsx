@@ -29,7 +29,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => clamp(v) * clamp(v) * (3 - 2 * clamp(v));
 /** Upright screens get frames already cropped to 3:4, about half the download. */
 const TALL = "(max-aspect-ratio: 3/4)";
-const frameSrc = (i: number, set: string) => `/frames/house/${set}/frame_${String(i + 1).padStart(4, "0")}.webp`;
+const frameSrc = (i: number, set: string) => `/frames/walk/${set}/frame_${String(i + 1).padStart(4, "0")}.webp`;
 
 export default function WalkthroughHero() {
   const { t, lang } = useLanguage();
