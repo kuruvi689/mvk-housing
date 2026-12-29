@@ -1,24 +1,18 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Project } from "@/data/projects";
 
-export default function ProjectCard({
-  project,
-  onView,
-}: {
-  project: Project;
-  onView: (project: Project) => void;
-}) {
+export default function ProjectCard({ project }: { project: Project }) {
   return (
-    <button
-      type="button"
+    <Link
+      href={`/projects/${project.slug}`}
       data-testid={`project-card-${project.slug}`}
-      onClick={() => onView(project)}
-      className="group text-left rounded-2xl overflow-hidden border border-ink/10 bg-cream-card hover:border-gold/50 hover:shadow-md transition-all"
+      className="group block text-left rounded-2xl overflow-hidden border border-ink/10 bg-cream-card hover:border-gold/50 hover:shadow-md transition-all"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <Image
           src={project.image}
-          alt={project.name}
+          alt={`${project.name}, ${project.bhk} at ${project.location}`}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -47,6 +41,6 @@ export default function ProjectCard({
           </span>
         </div>
       </div>
-    </button>
+    </Link>
   );
 }

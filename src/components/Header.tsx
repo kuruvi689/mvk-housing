@@ -12,11 +12,10 @@ export default function Header() {
   const [open, setOpen] = useState(false);
 
   const links = [
-    { href: "/#projects", label: t("navProjects") },
+    { href: "/buy", label: t("navProjects") },
     { href: "/about", label: t("navAbout") },
-    { href: "/buy", label: t("navBuyer") },
     { href: "/sell", label: t("navSeller") },
-    { href: "/#contact", label: t("navContact") },
+    { href: "/contact", label: t("navContact") },
   ];
 
   return (
@@ -44,6 +43,7 @@ export default function Header() {
             href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
             target="_blank"
             rel="noopener noreferrer"
+            data-wa-label="header"
             className="rounded-full bg-gold px-5 py-2 text-sm font-medium text-ink hover:bg-gold-light transition-colors"
           >
             {t("getInTouch")}
@@ -81,6 +81,7 @@ export default function Header() {
               href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
               target="_blank"
               rel="noopener noreferrer"
+              data-wa-label="header-mobile"
               className="rounded-full bg-gold px-4 py-2 text-sm font-medium text-ink"
             >
               {t("getInTouch")}

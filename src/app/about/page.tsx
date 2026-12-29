@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { brandCopy } from "@/data/config";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -21,8 +23,9 @@ const stats = [
 
 export default function AboutPage() {
   return (
-    <section className="mx-auto max-w-4xl px-5 md:px-8 py-20 md:py-28">
-      <p className="text-xs uppercase tracking-[0.3em] text-gold-dark text-center">About Us</p>
+    <section className="mx-auto max-w-4xl px-5 md:px-8 py-12 md:py-16">
+      <Breadcrumbs tone="light" items={[{ name: "Home", path: "/" }, { name: "About Us", path: "/about" }]} />
+      <p className="mt-10 text-xs uppercase tracking-[0.3em] text-gold-dark text-center">About Us</p>
       <h1 className="font-display text-4xl md:text-5xl font-semibold text-center mt-2">
         MVK Housing
       </h1>
@@ -67,6 +70,15 @@ export default function AboutPage() {
             <p className="font-display text-lg">{f}</p>
           </div>
         ))}
+      </div>
+
+      <div className="mt-16 flex flex-wrap justify-center gap-4 text-sm">
+        <Link href="/buy" className="rounded-full bg-gold px-6 py-3 font-medium text-ink hover:bg-gold-light">
+          See our projects &rarr;
+        </Link>
+        <Link href="/contact" className="rounded-full border border-ink/15 px-6 py-3 hover:border-gold">
+          Contact Mahendran
+        </Link>
       </div>
     </section>
   );

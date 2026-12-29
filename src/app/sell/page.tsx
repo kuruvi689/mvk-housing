@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import IntakeFlow from "@/components/IntakeFlow";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Sell Your Property",
@@ -14,7 +15,8 @@ export default function SellPage() {
     <div>
       <section className="bg-ink text-cream py-16 md:py-24">
         <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">For Sellers</p>
+          <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Sell Your Property", path: "/sell" }]} />
+          <p className="mt-8 text-xs uppercase tracking-[0.3em] text-gold">For Sellers</p>
           <h1 className="mt-3 font-display text-4xl md:text-5xl font-semibold">
             Sell Your Property
           </h1>

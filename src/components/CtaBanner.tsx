@@ -16,6 +16,7 @@ export default function CtaBanner() {
           href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
           target="_blank"
           rel="noopener noreferrer"
+          data-wa-label="bottom-banner"
           className="mt-7 inline-block rounded-full bg-gold px-8 py-3.5 font-medium text-ink hover:bg-gold-light transition-colors"
         >
           Enquire on WhatsApp

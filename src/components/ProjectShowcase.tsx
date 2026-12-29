@@ -1,19 +1,13 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { projects, type Project } from "@/data/projects";
+import { projects } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
-import ProjectModal from "./ProjectModal";
 
 export default function ProjectShowcase() {
-  const [selected, setSelected] = useState<Project | null>(null);
-
   return (
     <div>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((p) => (
-          <ProjectCard key={p.slug} project={p} onView={setSelected} />
+          <ProjectCard key={p.slug} project={p} />
         ))}
       </div>
 
@@ -25,8 +19,6 @@ export default function ProjectShowcase() {
           View All Projects &amp; Filters &rarr;
         </Link>
       </div>
-
-      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

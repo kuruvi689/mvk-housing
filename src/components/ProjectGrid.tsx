@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
-import ProjectModal from "./ProjectModal";
 import { whatsappHref } from "@/lib/whatsapp";
 import { budgetRangeLabel } from "@/data/config";
 
@@ -13,7 +12,6 @@ const budgetFilters = ["All Budgets", "Under ₹1 Cr", "₹1 Cr & above"] as con
 export default function ProjectGrid() {
   const [bhk, setBhk] = useState<(typeof bhkFilters)[number]>("All");
   const [budget, setBudget] = useState<(typeof budgetFilters)[number]>("All Budgets");
-  const [selected, setSelected] = useState<Project | null>(null);
 
   const priceLakhs = (p: Project) => {
     const match = p.price.match(/[\d.]+/);
@@ -83,6 +81,7 @@ export default function ProjectGrid() {
             href={whatsappHref("Hi MVK Housing, I couldn't find a matching listing on your site — can you help?")}
             target="_blank"
             rel="noopener noreferrer"
+            data-wa-label="no-matching-listing"
             className="mt-4 inline-block rounded-full bg-gold px-6 py-2.5 text-sm font-medium text-ink"
           >
             Ask on WhatsApp
@@ -91,12 +90,11 @@ export default function ProjectGrid() {
       ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
-            <ProjectCard key={p.slug} project={p} onView={setSelected} />
+            <ProjectCard key={p.slug} project={p} />
           ))}
         </div>
       )}
 
-      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }

@@ -6,6 +6,9 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
+import JsonLd from "@/components/JsonLd";
+import WhatsAppTracker from "@/components/WhatsAppTracker";
+import { organizationSchema } from "@/lib/schema";
 
 const display = Playfair_Display({
   subsets: ["latin"],
@@ -68,6 +71,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body className="font-sans antialiased bg-cream text-ink min-h-screen flex flex-col">
+        <JsonLd data={organizationSchema()} />
+        <WhatsAppTracker />
         <LanguageProvider>
           <Header />
           <main className="flex-1">{children}</main>

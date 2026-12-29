@@ -2,6 +2,7 @@
 
 import Hero from "@/components/Hero";
 import Fork from "@/components/Fork";
+import BuildJourney from "@/components/BuildJourney";
 import ProjectShowcase from "@/components/ProjectShowcase";
 import FocusAreas from "@/components/FocusAreas";
 import TrustSection from "@/components/TrustSection";
@@ -14,6 +15,7 @@ export default function HomePage() {
   return (
     <div>
       <Hero />
+      <BuildJourney />
       <Fork />
 
       <section id="projects" className="bg-cream py-20 md:py-28 scroll-mt-16">

@@ -51,6 +51,7 @@ export default function Hero() {
             href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
             target="_blank"
             rel="noopener noreferrer"
+            data-wa-label="hero"
             className="rounded-full border border-cream/30 px-7 py-3 font-medium text-cream hover:border-gold hover:text-gold transition-colors"
           >
             {t("heroCtaSecondary")}

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import ProjectGrid from "@/components/ProjectGrid";
 import IntakeFlow from "@/components/IntakeFlow";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import JsonLd from "@/components/JsonLd";
+import { projectListSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -13,9 +16,11 @@ export const metadata: Metadata = {
 export default function BuyPage() {
   return (
     <div>
+      <JsonLd data={projectListSchema()} />
       <section className="bg-ink text-cream py-16 md:py-24">
         <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">For Buyers</p>
+          <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Projects", path: "/buy" }]} />
+          <p className="mt-8 text-xs uppercase tracking-[0.3em] text-gold">For Buyers</p>
           <h1 className="mt-3 font-display text-4xl md:text-5xl font-semibold">
             Find Your Home
           </h1>

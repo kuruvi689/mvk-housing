@@ -14,6 +14,16 @@ function getComposio(): Composio {
   return composio;
 }
 
+// Visitor text is stored as plain text: stop "=..." from running as a formula.
+function safeCell(value: string | number): string | number {
+  if (typeof value !== "string") return value;
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+function istNow(): string {
+  return new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+}
+
 async function appendRow(range: string, row: (string | number)[]): Promise<void> {
   await getComposio().tools.execute("GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND", {
     userId: "default",
@@ -22,7 +32,7 @@ async function appendRow(range: string, row: (string | number)[]): Promise<void>
       spreadsheetId: ENQUIRY_SPREADSHEET_ID,
       range,
       valueInputOption: "USER_ENTERED",
-      values: [row],
+      values: [row.map(safeCell)],
     },
   });
 }
@@ -48,7 +58,7 @@ export interface SellerEnquiry {
 
 export async function appendBuyerEnquiry(enquiry: BuyerEnquiry): Promise<void> {
   await appendRow("Buyer Enquiries!A:G", [
-    new Date().toISOString(),
+    istNow(),
     enquiry.name,
     enquiry.phone,
     enquiry.location,
@@ -60,7 +70,7 @@ export async function appendBuyerEnquiry(enquiry: BuyerEnquiry): Promise<void> {
 
 export async function appendSellerEnquiry(enquiry: SellerEnquiry): Promise<void> {
   await appendRow("Seller Enquiries!A:H", [
-    new Date().toISOString(),
+    istNow(),
     enquiry.name,
     enquiry.address,
     enquiry.phone,
@@ -68,5 +78,24 @@ export async function appendSellerEnquiry(enquiry: SellerEnquiry): Promise<void>
     enquiry.configuration,
     enquiry.area,
     enquiry.furnishing,
+  ]);
+}
+
+export interface WhatsAppClick {
+  page: string;
+  button: string;
+  message: string;
+  lang: string;
+  referrer: string;
+}
+
+export async function appendWhatsAppClick(click: WhatsAppClick): Promise<void> {
+  await appendRow("WhatsApp Clicks!A:F", [
+    istNow(),
+    click.page,
+    click.button,
+    click.message,
+    click.lang,
+    click.referrer,
   ]);
 }

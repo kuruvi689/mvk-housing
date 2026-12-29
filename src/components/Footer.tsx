@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { whatsappHref } from "@/lib/whatsapp";
 import Logo from "./Logo";
+import { projects } from "@/data/projects";
 
 export default function Footer() {
   const { t } = useLanguage();
@@ -23,6 +24,17 @@ export default function Footer() {
             <li><Link href="/buy" className="hover:text-gold">{t("navProjects")}</Link></li>
             <li><Link href="/sell" className="hover:text-gold">{t("navSeller")}</Link></li>
             <li><Link href="/about" className="hover:text-gold">{t("navAbout")}</Link></li>
+            <li><Link href="/contact" className="hover:text-gold">{t("navContact")}</Link></li>
+          </ul>
+          <h3 className="mt-8 text-xs uppercase tracking-widest text-gold/80 mb-4">Projects</h3>
+          <ul className="space-y-2 text-sm text-ink-50/70">
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/projects/${p.slug}`} className="hover:text-gold">
+                  {p.name}, {p.location.split(",").pop()?.trim()}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -43,6 +55,7 @@ export default function Footer() {
                 href={whatsappHref("Hi MVK Housing, I'd like to get in touch.")}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-wa-label="footer"
                 className="hover:text-gold"
               >
                 Chat on WhatsApp
