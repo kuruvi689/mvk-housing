@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#d9b876"/>
-      <stop offset="100%" stop-color="#8f7231"/>
-    </linearGradient>
-  </defs>
-  <rect width="40" height="40" rx="9" fill="#1c1815"/>
-  <path d="M20 10 L30 18.5 L27 18.5 L20 12.8 L13 18.5 L10 18.5 Z" fill="url(#g)"/>
-  <path d="M20 12.8 L27 18.5 L27 27 L13 27 L13 18.5 Z" fill="none" stroke="url(#g)" stroke-width="1.4"/>
-  <rect x="16.5" y="21" width="1.8" height="4" fill="url(#g)"/>
-  <rect x="19.5" y="21" width="1.8" height="4" fill="url(#g)"/>
-  <rect x="22.5" y="21" width="1.8" height="4" fill="url(#g)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-37 -122 760 760"><title>MVK Housing</title><defs><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="22" x2="664" y1="0" y2="0"><stop offset="0" stop-color="#e2ac48"/><stop offset=".22" stop-color="#c9860f"/><stop offset=".34" stop-color="#e3b06a"/><stop offset=".5" stop-color="#f3cf94"/><stop offset=".68" stop-color="#e0ac52"/><stop offset="1" stop-color="#dba336"/></linearGradient></defs><rect x="-37" y="-122" width="760" height="760" rx="165" fill="#0a0906"/><g fill="url(#gold)"><path d="M343 27 484 145V41L541 88V199L664 302 343 108 22 302ZM281 208v-19q0-6 6-6h22v25zM328 183h29v25h-29zM376 183h22q6 0 6 6v19h-28zM281 222h28v25h-18q-8 0-9-9zM328 222h29v25h-29zM376 222h28v16q-1 9-9 9h-19zM53.0 283 H104.2 C115.3 283 118.1 289 121.8 299 L165.5 428 206.0 291 C206.9 287 202.7 286.5 193.4 285.5 V283 H273.4 V286 C259.5 286 255.7 290 255.7 302 V471 C255.7 483 266.9 485 285.5 486 V489 H174.8 V486 C199.9 485 214.8 483 214.8 470 V296 C214.8 287 211.1 287 209.2 293 L155.3 489 H147.9 L86.5 299 C83.7 290 79.0 287 79.0 296 V440 C79.0 470 85.6 484 112.5 486 V489 H42.8 V486 C66.0 484 74.4 470 74.4 440 V300 C74.4 289 68.8 287 53.0 286 ZM281 283H372V286C342 286 331 290 335 301L379 428 422.5 291C423.5 287 419 286.5 409 285.5V283H518V286C492 287 473 288 473 302V391L524 346 558 312C570 299 566 287 528 286V283H619V286C600 287 590 292 576 306L529 353 588 470C594 481 598 485 632 486V489H518V486C549 486 556 482 552 474L501 379 473 405V471C473 483 490 485 517 486V489H389V486C416 485 432 483 432 470V296C432 287 428 287 426 293L368 489H360L296 304C292 291 290 287 281 286Z"/></g></svg>

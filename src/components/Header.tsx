@@ -62,7 +62,7 @@ export default function Header() {
         </button>
       </div>
 
-      <MobileNav isOpen={open} onOpenChange={setOpen} side="end" label={t("menu")} header={<Logo />}>
+      <MobileNav isOpen={open} onOpenChange={setOpen} side="end" label={t("menu")} header={<span className="py-3 pl-1"><Logo /></span>}>
         <nav className="flex flex-col px-3 pt-4">{nav("border-b border-cream/10 py-4 font-display text-2xl")}</nav>
         <div className="flex flex-col items-start gap-4 px-3 py-8">
           <LanguageToggle />
